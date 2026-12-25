@@ -54,7 +54,7 @@ const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r
 function view(cv){
   const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return null;
   const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p};
-  let P,Q,B,quad,cur=null,fa=FARBEN.schwarz;const bufs={};
+  let P,Q,B,quad,cur=null,fa=FARBEN.schwarz,gr=1;const bufs={};
   const init=()=>{P=prog(VS,FS);Q=prog(SV,SF);B=prog(BV,BF);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);for(const k in bufs)delete bufs[k]};init();
   const load=k=>{if(bufs[k])return bufs[k];const d=HUND3D[k],b=(t,a)=>{const x=gl.createBuffer();gl.bindBuffer(t,x);gl.bufferData(t,a,gl.STATIC_DRAW);return x};
     // Attribute mit Füllbytes, weil WebGL auf 4 Byte ausgerichtete Daten bevorzugt
@@ -72,7 +72,7 @@ function view(cv){
   function draw(){
     const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h||!cur)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
-    const m=load(cur),k=Math.pow(m.d.cm/60,.6),asp=w/h,f=1/Math.tan(.21),dist=4.55*Math.max(1,1.02/asp),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),T=[.06,.80*k+.02*(1-k),0];
+    const m=load(cur),ka=Math.pow(m.d.cm/60,.6),k=ka*gr,asp=w/h,f=1/Math.tan(.21),dist=4.55*Math.max(1,1.02/asp),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),T=[.06,.80*ka+.02*(1-ka),0]; // Blickpunkt bleibt beim erwachsenen Hund, Welpen stehen auf demselben Boden
     // Drehung um die Hochachse, dann Neigung, dann Abstand; k = Größenverhältnis der Rasse
     const R=[cy,sp*sy,-cp*sy*-1,0, 0,cp,sp,0, sy,-sp*cy,cp*cy,0, 0,0,0,1];R[2]=-cp*sy;
     const c=[T[0]*0,T[1],0],Vw=new Float32Array([R[0]*k,R[1]*k,R[2]*k,0,R[4]*k,R[5]*k,R[6]*k,0,R[8]*k,R[9]*k,R[10]*k,0,-(R[0]*c[0]+R[4]*c[1]),-(R[1]*c[0]+R[5]*c[1]),-(R[2]*c[0]+R[6]*c[1])-dist,1]);
@@ -94,7 +94,7 @@ function view(cv){
   cv.addEventListener('keydown',e=>{const d={ArrowLeft:-.2,ArrowRight:.2}[e.key];if(d){auto=false;yaw+=d;kick();e.preventDefault()}});
   cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{init();kick()});
   const io=new IntersectionObserver(x=>{seen=x[x.length-1].isIntersecting;if(seen)kick()});io.observe(cv);const ro=new ResizeObserver(()=>kick());ro.observe(cv);document.addEventListener('visibilitychange',kick);
-  return{show(k,f){cur=HUND3D[k]?k:null;fa=FARBEN[f]||FARBEN.schwarz;kick()},pose(y,p){auto=false;yaw=y;pitch=p??pitch;draw()}};
+  return{show(k,f,g=1){gr=Math.max(.2,Math.min(1,g||1));cur=HUND3D[k]?k:null;fa=FARBEN[f]||FARBEN.schwarz;kick()},pose(y,p){auto=false;yaw=y;pitch=p??pitch;draw()}};
 }
 return{view};
 })();
