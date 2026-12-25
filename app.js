@@ -28,7 +28,9 @@ const EDIT=[['kcal','Energie, kcal'],['prot','Protein, g'],['fat','Fett, g'],['n
 $('g4').innerHTML=[['price','Preis je Packung, €'],['pack','Inhalt je Packung, g']].map(([k,l])=>`<label>${l}<input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"></label>`).join('');
 const DF=['name','rasse','farbe','birth','w','ideal','act','group','status','breed','norm','en','nrcf','pups','week'],FF=['brand','name','en',...COMP.map(m=>m[0]),'price','pack','note'];
 /* ---- Zustand ---- */
-const dog0=()=>({name:'Neuer Hund',rasse:'andere',farbe:'schwarz',diary:{},birth:'',w:'',ideal:'',act:'a2',group:'e',status:'kast',breed:'0',norm:'fediaf',en:'orig',nrcf:'',pups:4,week:'1',feed:{mode:'an',u:{}},rows:[],saves:[]});
+// Feuchte steht sichtbar mit 10 % im Feld, statt still angenommen zu werden
+const feed0=()=>({mode:'an',u:{},h2o:10}),wet=f=>{if(num(f.h2o)==null){f.h2o=10;(f.u??={}).h2o='%'}return f};
+const dog0=()=>({name:'Neuer Hund',rasse:'andere',farbe:'schwarz',diary:{},birth:'',w:'',ideal:'',act:'a2',group:'e',status:'kast',breed:'0',norm:'fediaf',en:'orig',nrcf:'',pups:4,week:'1',feed:feed0(),rows:[],saves:[]});
 const start=()=>({cur:0,own:[],mods:{},sets:[],dogs:[{...dog0(),name:'Beispielhund',rasse:'koenigspudel',birth:'2022-05-01',w:20,ideal:20,feed:{brand:'Beispielmarke',name:'Trockenfutter',mode:'an',u:{},prot:25,fat:14,fib:3,ash:7,h2o:10},rows:[['U010100',200],['V511100',60],['V531100',15],['K110132',220],['G620132',80],['Q180000',5],['Q220000',2],['caco3',2.5],['R114000',.5]].filter(r=>BASE.has(r[0])).map(([id,g])=>({id,g}))}]});
 /* Datensätze: Der erste liegt unter dem alten Schlüssel, damit vorhandene Daten erhalten bleiben */
 const PKEY='futterrechner-datensaetze',keyOf=id=>'futterrechner-v1'+(id==='1'?'':'-'+id);
@@ -40,7 +42,7 @@ const OLDU=k=>k==='b12'||k==='bio'?'µg/kg':k==='a'||k==='d'?'IE/kg':MACRO.some(
 const mig=f=>{if(f.u&&typeof f.u==='object')return f;const x={...f,u:{}};COMP.forEach(([k])=>{if(num(x[k])!=null)x.u[k]=OLDU(k)});if(x.mode==='kcal'||x.mode==='kj')x.enu=x.mode;return x};
 const full1=f=>[f.brand,f.name].map(x=>String(x||'').trim()).filter(Boolean).join(' ')||'Eigenes Futter';
 const valid=s=>s&&Array.isArray(s.dogs)&&s.dogs.length&&Array.isArray(s.own);
-const norm=s=>{s.mods??={};s.view={cov:'balken',comp:'kreis',...s.view};s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),...d};x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe='schwarz';x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=mig(x.feed||{mode:'an'});return x});s.own.forEach(o=>{if(o.g==='Eigenes Produkt')o.g='Eigenes Futtermittel';if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=0)});return s};
+const norm=s=>{s.mods??={};s.view={cov:'balken',comp:'kreis',...s.view};s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),...d};x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe='schwarz';x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=wet(mig(x.feed||{mode:'an'}));return x});s.own.forEach(o=>{if(o.g==='Eigenes Produkt')o.g='Eigenes Futtermittel';if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=0)});s.own.forEach(o=>o.feed&&wet(o.feed));return s};
 const dog=()=>S.dogs[S.cur]||S.dogs[S.cur=0],raw=id=>BASE.get(id)||S.own.find(f=>f.id===id);
 function find(id){const b=raw(id),m=S.mods[id];if(!b||!m)return b;const o={...b,...m};if('a'in m&&!('ret'in m))o.ret=m.a==null?null:b.a>0?b.ret/b.a*m.a:m.a;return o}
 let full=false;
@@ -59,7 +61,7 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t;$('msg').parentElement.p
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 /* ---- Futtermittel ---- */
 function calcFeed(f){const m=Object.fromEntries(MACRO.map(([k])=>[k,mac(f,k)])),e=feedEnergy(m);if(f.mode==='an'&&!(m.prot||m.fat||m.fib||m.ash))e.kcal=0;if(f.mode!=='an')e.kcal=(+f.en||0)/(f.mode==='kj'?KJ:1);return{m,e}}
-function feedFood(f,id){const{m,e}=calcFeed(f),o={id:id||uid(),n:full1(f).slice(0,140),g:'Eigenes Futtermittel',s:'eigene Angabe',kcal:e.kcal,nfe:Math.max(0,e.nfe),...m,feed:clone(f)};for(const[k]of MICRO)o[k]=amt(f,k);o.ret=o.a;return o}
+function feedFood(f,id){const{m,e}=calcFeed(f),o={id:id||uid(),n:full1(f).slice(0,140),g:'Eigenes Futtermittel',s:'eigene Angabe',kcal:e.kcal,nfe:Math.max(0,e.nfe),...m,feed:wet(clone(f))};for(const[k]of MICRO)o[k]=amt(f,k);o.ret=o.a;return o}
 function putOwn(f){const i=S.own.findIndex(o=>o.feed&&full1(o.feed)===full1(f)),o=feedFood(f,i<0?0:S.own[i].id);if(i<0)S.own.push(o);else{S.own[i]=o;delete S.mods[o.id]}return o}
 const over=(f,e)=>e.nfe<(f.mode==='an'?0:-10);
 function warnFeed(f){const w=[];
@@ -189,6 +191,7 @@ function all(){
 /* ---- Eingaben ---- */
 DF.forEach(k=>$('d-'+k).addEventListener('input',e=>{dog()[k]=e.target.value;if(k==='name')$('dogsel').options[S.cur].textContent=e.target.value||'Ohne Namen';out();save()}));
 FF.forEach(k=>$('f-'+k).addEventListener('input',e=>{const f=dog().feed;f[k]=e.target.value;if(k==='en')f.enu=f.mode;out();save()}));
+$('f-h2o').addEventListener('change',()=>{const f=dog().feed;if(num(f.h2o)!=null)return;wet(f);$('f-h2o').value=f.h2o;$('u-h2o').value='%';out();save()});
 const conv=x=>+x.toPrecision(6);
 $('f-mode').addEventListener('change',e=>{const f=dog().feed,to=e.target.value,v=num(f.en);f.mode=to;if(to!=='an'){if(v!=null&&f.enu&&f.enu!==to)f.en=conv(to==='kj'?v*KJ:v/KJ);f.enu=to;$('f-en').value=f.en??''}out();save()});
 COMP.forEach(([k])=>$('u-'+k).addEventListener('change',e=>{const f=dog().feed,v=num(f[k]),o=f.u[k]||'%',to=e.target.value;if(v!=null)$('f-'+k).value=f[k]=conv(v*uG(o,k)/uG(to,k));f.u[k]=to;out();save()}));
@@ -217,17 +220,17 @@ function searchIn(I,H,A,blsOnly){
 const search=()=>{searchIn('q','hits','allg');searchIn('dq','dhits','dallg');searchIn('fq','fhits','fallg',true)};
 for(const[i,h,a,b]of[['q','hits','allg'],['dq','dhits','dallg'],['fq','fhits','fallg',true]]){$(i).addEventListener('input',()=>searchIn(i,h,a,b));$(a).addEventListener('change',()=>searchIn(i,h,a,b))}
 /* Futtermittel aus einem BLS-Eintrag vorbefüllen. Marke, Name, Preis und Notiz bleiben nur, wenn das Formular noch keine Werte hat */
-const blank=f=>num(f.en)==null&&COMP.every(([k])=>num(f[k])==null);
+const blank=f=>num(f.en)==null&&COMP.every(([k])=>k==='h2o'||num(f[k])==null);
 function feedFrom(b,old){
   const f={mode:'kcal',enu:'kcal',en:conv(+foodKcal(b).toFixed(1)),u:{}},gap=[];
   if(blank(old))for(const k of['brand','name','price','pack','note'])if(old[k])f[k]=old[k];
   if(!f.name)f.name=b.n.slice(0,80);
   f.note=[f.note,`Werte vorbefüllt aus BLS 4.0: ${b.n} (${b.id})${S.mods[b.id]?', mit eigenen Änderungen':''}`].filter(Boolean).join('\n').slice(0,4000);
-  for(const[k,l]of COMP){const u=OLDU(k),v=b[k];if(u!=='%')f.u[k]=u;if(v==null)gap.push(l);else f[k]=conv(v*iG(k)/uG(u,k))}
+  for(const[k,l]of COMP){const u=OLDU(k),v=b[k];if(u!=='%')f.u[k]=u;if(v==null)gap.push(l);else f[k]=conv(v*iG(k)/uG(u,k))}wet(f);
   return{f,gap}}
 $('fhits').addEventListener('click',e=>{const id=e.target.closest('[data-a]')?.dataset.a,b=id&&find(id);if(!b)return;mark();const{f,gap}=feedFrom(b,dog().feed);dog().feed=f;$('fq').value='';$('fhits').innerHTML='';all();
-  $('fmsg').textContent=`Felder aus „${b.n}“ übernommen. Du kannst alles anpassen und dann speichern.${bad(b)?` Achtung: ${bad(b)}.`:''}${gap.length?` Ohne Daten im BLS: ${gap.join(', ')}. Leere Felder zählen als 0${gap.includes('Feuchte')?', Feuchte als 10 %':''}.`:''} „Rückgängig“ holt die vorherigen Angaben zurück.`});
-$('feednew').addEventListener('click',()=>{mark();dog().feed={mode:'an',u:{}};all();$('fmsg').textContent='Leeres Formular. „Rückgängig“ holt die vorherigen Angaben zurück.';$('f-brand').focus()});
+  $('fmsg').textContent=`Felder aus „${b.n}“ übernommen. Du kannst alles anpassen und dann speichern.${bad(b)?` Achtung: ${bad(b)}.`:''}${gap.length?` Ohne Daten im BLS: ${gap.join(', ')}. Leere Felder zählen als 0${gap.includes('Feuchte')?', Feuchte steht auf 10 %':''}.`:''} „Rückgängig“ holt die vorherigen Angaben zurück.`});
+$('feednew').addEventListener('click',()=>{mark();dog().feed=feed0();all();$('fmsg').textContent='Leeres Formular. „Rückgängig“ holt die vorherigen Angaben zurück.';$('f-brand').focus()});
 $('hits').addEventListener('click',e=>{const id=e.target.closest('[data-a]')?.dataset.a,f=id&&find(id);if(!f)return;const R=dog().rows;
   if(R.some(r=>r.id===id)){$('addmsg').textContent=f.n+' ist schon in der Ration.';return}
   mark();R.push({id,g:/^[QR]/.test(id)&&f.s==='BLS'||f.g==='Öle und Zusätze'?1:50});$('q').value='';$('hits').innerHTML='';$('addmsg').textContent=f.n+' hinzugefügt.';all()});
@@ -296,5 +299,11 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{const d={ArrowRig
 addEventListener('hashchange',()=>{tab(location.hash.slice(1));const n=document.querySelector('.tabs');if(scrollY>n.offsetTop)scrollTo(0,n.offsetTop)});tab(location.hash.slice(1));
 /* ---- 3D-Hund ---- */
 let v3=null,v3x=false;
+/* Schulterhöhe als Anteil der Endhöhe, Stützstellen [Alter in Tagen, Anteil], dazwischen linear.
+   Pudel ab 8 Wochen nach Züchtertabellen, Geburt bis 8 Wochen geschätzt, „andere“ als Mittel beider Kurven */
+const WUCHS={kleinpudel:[[0,.3],[28,.42],[56,.55],[91,.68],[122,.78],[183,.88],[274,.97],[365,1]],
+  koenigspudel:[[0,.25],[28,.36],[56,.49],[91,.57],[122,.73],[183,.86],[274,.93],[365,.97],[548,.99],[730,1]],
+  andere:[[0,.27],[28,.39],[56,.52],[91,.63],[122,.75],[183,.87],[274,.95],[365,.98],[548,1]]};
+function wuchs(d){const a=d.birth?ageDays(d.birth):NaN,T=WUCHS[d.rasse]||WUCHS.andere;if(!(a>=0))return{g:1};const i=T.findIndex(x=>x[0]>a);if(i<0)return{g:1};const[p,q]=[T[i-1],T[i]];return{a,g:p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}}
 function dog3(d){const c=$('dog3d'),on=typeof HUND3D!=='undefined'&&!!HUND3D[d.rasse];if(on&&!v3&&!v3x){try{c.hidden=false;v3=Hund3D.view(c)}catch(e){console.error(e)}v3x=!v3}
-  c.hidden=!on||!v3;c.setAttribute('aria-label',on?`3D-Modell: ${{kleinpudel:'Kleinpudel im Puppy Clip',koenigspudel:'Großpudel in Moderner Schur'}[d.rasse]||'sitzende Hundefigur mit bunten Pompons'}, Farbe ${$('d-farbe').selectedOptions[0]?.textContent||'Schwarz'}. Zum Drehen ziehen oder Pfeiltasten nutzen.`:'');v3?.show(d.rasse,d.farbe)}
+  c.hidden=!on||!v3;c.setAttribute('aria-label',on?`3D-Modell: ${{kleinpudel:'Kleinpudel im Puppy Clip',koenigspudel:'Großpudel in Moderner Schur'}[d.rasse]||'sitzende Hundefigur mit bunten Pompons'}, Farbe ${$('d-farbe').selectedOptions[0]?.textContent||'Schwarz'}. Zum Drehen ziehen oder Pfeiltasten nutzen.`:'');const w=wuchs(d),t=w.g<.985?`${w.a<7?'Neugeboren':w.a<14?'Mit 1 Woche':w.a<112?`Mit ${Math.floor(w.a/7)} Wochen`:`Mit ${Math.floor(w.a/30.4)} Monaten`} etwa ${nf(w.g*100)}\u00a0% der Endgröße`:'';$('dog3dinfo').textContent=t;$('dog3dinfo').hidden=!t||c.hidden;if(t)c.setAttribute('aria-label',c.getAttribute('aria-label')+' '+t+'.');v3?.show(d.rasse,d.farbe,w.g)}
