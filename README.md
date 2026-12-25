@@ -1,0 +1,44 @@
+# Futterrechner für Hunde
+
+Web-App (PWA) für iPad, iPhone, Mac und andere Geräte. Kein Konto, kein Server, keine Datenübertragung: Hunde, Futter und Rationen liegen im Browser des jeweiligen Nutzers und lassen sich als CSV sichern und laden.
+
+## Auf GitHub Pages veröffentlichen
+
+1. Neues Repository anlegen, zum Beispiel `futterrechner`. Mit GitHub Free muss es öffentlich sein.
+2. Alle Dateien direkt in die oberste Ebene hochladen, nicht den umgebenden Ordner.
+3. Settings > Pages > Source „Deploy from a branch“, Branch `main`, Ordner `/ (root)`, speichern.
+4. Nach kurzer Zeit ist die App unter `https://<name>.github.io/futterrechner/` erreichbar.
+
+## Installieren
+
+- iPad und iPhone: Adresse in Safari öffnen, Teilen > Zum Home-Bildschirm.
+- Mac: in Safari Ablage > Zum Dock hinzufügen, oder in Chrome das Installieren-Symbol in der Adresszeile.
+
+Die App speichert automatisch auf dem Gerät, auch ohne Export. Die installierte App hat unter Umständen einen anderen Speicher als der Browser. Vorhandene Daten vorher als CSV exportieren und in der App laden.
+
+## Neue Version
+
+Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Eine neue Version ist da“. Ihre Daten bleiben erhalten.
+
+## Dateien
+
+- `index.html`: Oberfläche
+- `rechenkern.js`: Formeln und Bedarfswerte
+- `app.js`: Bedienung
+- `speichern.js`: Speichern, CSV, Datensätze, Start
+- `usda-daten.js`: 42 Zutaten aus USDA SR28
+- `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
+- `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Hunde und ihre Anzeige
+- `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
+
+## Quellen
+
+- Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. Auszug, Einheiten teilweise umgerechnet.
+- USDA National Nutrient Database for Standard Reference, Release 28.
+- Bedarfswerte: FEDIAF Nutritional Guidelines 2024, NRC 2006.
+
+Die Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Kein Angebot von dr.ueke.de.
+
+## Vor der Veröffentlichung ergänzen
+
+- Impressum und Datenschutzhinweis, falls für dich erforderlich. GitHub speichert beim Aufruf die IP-Adressen der Besucher.
