@@ -3,7 +3,8 @@ const uid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
 /* ---- Lebensmittel ---- */
 const GR={B:'Brot',C:'Getreide',D:'Gebäck',E:'Ei und Teigwaren',F:'Obst',G:'Gemüse',H:'Hülsenfrüchte, Nüsse, Samen',K:'Kartoffeln und Pilze',M:'Milchprodukte',N:'Getränke',P:'Alkoholisches',Q:'Öle und Fette',R:'Würzmittel und Zusätze',S:'Süßwaren',T:'Fisch',U:'Fleisch',V:'Wild, Geflügel, Innereien',W:'Wurst',X:'Gerichte, pflanzlich',Y:'Gerichte, tierisch'};
 const UNFIT='BDNPSWXY',BF=BLS_FELDER.split('|');
-const FOODS=BLS_DATEN.split('\n').map(l=>{const a=l.split('|'),o={id:a[0],n:a[1],g:GR[a[0][0]]||'',s:'BLS'};BF.forEach((k,i)=>{if(a[i+2]!=='')o[k]=+a[i+2]});if(o.ret==null&&o.a!=null)o.ret=o.a;return o}).concat(USDA.map(f=>({...f,s:f.id==='caco3'?'berechnet':'USDA'})));
+const ZUS=BLS_ZUSATZ.split('\n');
+const FOODS=BLS_DATEN.split('\n').map((l,q)=>{const a=l.split('|'),o={id:a[0],n:a[1],g:GR[a[0][0]]||'',s:'BLS'};BF.forEach((k,i)=>{if(a[i+2]!=='')o[k]=+a[i+2]});const z=ZUS[q].split('|');if(z[0]!=='')o.bio=+z[0];if(z[1]!=='')o.vc=+z[1];if(o.ret==null&&o.a!=null)o.ret=o.a;return o}).concat(USDA.map(f=>({...f,s:f.id==='caco3'?'berechnet':'USDA'})));
 const BASE=new Map(FOODS.map(f=>[f.id,f]));
 const TOX=/zwiebel|knoblauch|lauch|porree|schalotte|schoko|kakao|nougat|weintraube|traubensaft|traubendicksaft|rosine|sultanin|korinth|avocado|macadamia|xylit|kaffee|espresso/i;
 // Auch der BLS-Ursprung in der Notiz zählt, falls das Futter umbenannt wurde
@@ -13,7 +14,7 @@ const TIPS=FOODS.filter(f=>f.s!=='BLS'||('CFGKMQTUV'.includes(f.id[0])&&/( roh|g
 const MACRO=[['prot','Protein'],['fat','Fett'],['fib','Rohfaser'],['ash','Rohasche'],['h2o','Feuchte']];
 const MIN=[['ca','Calcium'],['p','Phosphor'],['k','Kalium'],['na','Natrium'],['cl','Chlorid'],['mg','Magnesium']];
 const FA=[['n3','Omega-3-Fettsäuren'],['n6','Omega-6-Fettsäuren'],['la','Linolsäure (LA)'],['ala','Linolensäure (ALA)'],['epa','EPA'],['dha','DHA']];
-const TR=[['cu','Kupfer'],['j','Jod'],['fe','Eisen'],['mn','Mangan'],['se','Selen'],['zn','Zink'],['a','Vitamin A'],['d','Vitamin D'],['e','Vitamin E'],['b1','Vitamin B1'],['b2','Vitamin B2'],['b3','Niacin (B3)'],['b5','Pantothensäure (B5)'],['b6','Vitamin B6'],['b9','Folsäure (B9)'],['b12','Vitamin B12'],['cho','Cholin']];
+const TR=[['cu','Kupfer'],['j','Jod'],['fe','Eisen'],['mn','Mangan'],['se','Selen'],['zn','Zink'],['a','Vitamin A'],['d','Vitamin D'],['e','Vitamin E'],['b1','Vitamin B1'],['b2','Vitamin B2'],['b3','Niacin (B3)'],['b5','Pantothensäure (B5)'],['b6','Vitamin B6'],['b9','Folsäure (B9)'],['b12','Vitamin B12'],['cho','Cholin'],['bio','Biotin (B7)'],['vc','Vitamin C']];
 const MICRO=[...MIN,...FA,...TR],COMP=[...MACRO,...MICRO];
 /* Einheiten: Gramm je 100 g Futter. IE nur bei Vitamin A (0,3 µg Retinol), D (0,025 µg) und E (1 mg Tocopherylacetat) */
 const UNIT={'%':1,'g/kg':.1,'mg/kg':1e-4,'µg/kg':1e-7},IE={a:3e-7,d:2.5e-8,e:1e-3},INT={mg:1e-3,'µg':1e-6,g:1};
@@ -22,7 +23,7 @@ const units=k=>[...Object.keys(UNIT),...(IE[k]?['IE/kg']:[])];
 const amt=(f,k)=>+((num(f[k])||0)*uG(f.u?.[k]||'%',k)/iG(k)).toPrecision(8); // interne Einheit je 100 g
 const mac=(f,k)=>k==='h2o'&&num(f[k])==null?10:amt(f,k);
 const NV0=[['ret','Retinol, IE'],['xyl','Xylit, g'],['alc','Alkohol, g']];
-const EDIT=[['kcal','Energie, kcal'],['prot','Protein, g'],['fat','Fett, g'],['nfe','Kohlenhydrate, g'],['fib','Ballaststoffe, g'],['ash','Rohasche, g'],['h2o','Wasser, g'],...NUT.slice(2,26).map(n=>[n[0],n[1]+', '+n[2]]),['ala','Linolensäure (ALA), g'],['epa','EPA, g'],['dha','DHA, g'],['n3','Omega-3 gesamt, g'],['n6','Omega-6 gesamt, g'],...[['arg','Arginin'],['his','Histidin'],['ile','Isoleucin'],['leu','Leucin'],['lys','Lysin'],['met','Methionin'],['cys','Cystein'],['phe','Phenylalanin'],['tyr','Tyrosin'],['thr','Threonin'],['trp','Tryptophan'],['val','Valin']].map(([k,l])=>[k,l+', g'])],VK=[...EDIT.map(e=>e[0]),'ret','xyl','alc'];
+const EDIT=[['kcal','Energie, kcal'],['prot','Protein, g'],['fat','Fett, g'],['nfe','Kohlenhydrate, g'],['fib','Ballaststoffe, g'],['ash','Rohasche, g'],['h2o','Wasser, g'],...NUT.slice(2,28).map(n=>[n[0],n[1]+', '+n[2]]),['ala','Linolensäure (ALA), g'],['epa','EPA, g'],['dha','DHA, g'],['n3','Omega-3 gesamt, g'],['n6','Omega-6 gesamt, g'],...[['arg','Arginin'],['his','Histidin'],['ile','Isoleucin'],['leu','Leucin'],['lys','Lysin'],['met','Methionin'],['cys','Cystein'],['phe','Phenylalanin'],['tyr','Tyrosin'],['thr','Threonin'],['trp','Tryptophan'],['val','Valin']].map(([k,l])=>[k,l+', g'])],VK=[...EDIT.map(e=>e[0]),'ret','xyl','alc'];
 [MACRO,MIN,FA,TR].forEach((G,i)=>$('g'+i).innerHTML=G.map(([k,l])=>`<label>${l}<span><input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"><select id="u-${k}" aria-label="Einheit ${l}">${units(k).map(u=>`<option>${u}</option>`).join('')}</select></span></label>`).join(''));
 $('g4').innerHTML=[['price','Preis je Packung, €'],['pack','Inhalt je Packung, g']].map(([k,l])=>`<label>${l}<input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"></label>`).join('');
 const DF=['name','rasse','farbe','birth','w','ideal','act','group','status','breed','norm','en','nrcf','pups','week'],FF=['brand','name','en',...COMP.map(m=>m[0]),'price','pack','note'];
@@ -35,11 +36,11 @@ let PR=(()=>{try{const p=JSON.parse(localStorage.getItem(PKEY));if(p&&Array.isAr
 const prof=()=>PR.list.find(x=>x.id===PR.cur),saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch{}};
 let S,past=[],need,last,dl=null;
 // Ältere Speicherstände hatten feste Einheiten je Feld
-const OLDU=k=>k==='b12'?'µg/kg':k==='a'||k==='d'?'IE/kg':MACRO.some(m=>m[0]===k)||MIN.some(m=>m[0]===k)||FA.some(m=>m[0]===k)?'%':'mg/kg';
+const OLDU=k=>k==='b12'||k==='bio'?'µg/kg':k==='a'||k==='d'?'IE/kg':MACRO.some(m=>m[0]===k)||MIN.some(m=>m[0]===k)||FA.some(m=>m[0]===k)?'%':'mg/kg';
 const mig=f=>{if(f.u&&typeof f.u==='object')return f;const x={...f,u:{}};COMP.forEach(([k])=>{if(num(x[k])!=null)x.u[k]=OLDU(k)});if(x.mode==='kcal'||x.mode==='kj')x.enu=x.mode;return x};
 const full1=f=>[f.brand,f.name].map(x=>String(x||'').trim()).filter(Boolean).join(' ')||'Eigenes Futter';
 const valid=s=>s&&Array.isArray(s.dogs)&&s.dogs.length&&Array.isArray(s.own);
-const norm=s=>{s.mods??={};s.view={cov:'balken',comp:'kreis',...s.view};s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),...d};x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe='schwarz';x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=mig(x.feed||{mode:'an'});return x});s.own.forEach(o=>{if(o.g==='Eigenes Produkt')o.g='Eigenes Futtermittel';if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=0)});return s};
+const norm=s=>{s.mods??={};s.view={cov:'balken',comp:'kreis',...s.view};s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),...d};x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe='schwarz';x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=mig(x.feed||{mode:'an'});return x});s.own.forEach(o=>{if(o.g==='Eigenes Produkt')o.g='Eigenes Futtermittel';if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=0)});return s};
 const dog=()=>S.dogs[S.cur]||S.dogs[S.cur=0],raw=id=>BASE.get(id)||S.own.find(f=>f.id===id);
 function find(id){const b=raw(id),m=S.mods[id];if(!b||!m)return b;const o={...b,...m};if('a'in m&&!('ret'in m))o.ret=m.a==null?null:b.a>0?b.ret/b.a*m.a:m.a;return o}
 let full=false;
@@ -107,9 +108,9 @@ function out(){
   charts(d,s);diaryOut();
 }
 /* ---- Diagramme ---- */
-const SHORT={kcal:'Energie',prot:'Protein',fat:'Fett',ca:'Ca',p:'P',k:'K',na:'Na',cl:'Cl',mg:'Mg',cu:'Cu',j:'Jod',fe:'Fe',mn:'Mn',se:'Se',zn:'Zn',a:'A',d:'D',e:'E',b1:'B1',b2:'B2',b3:'B3',b5:'B5',b6:'B6',b9:'B9',b12:'B12',cho:'Cholin',la:'LA',ala:'ALA',ed:'EPA+ DHA',arg:'Arg',his:'His',ile:'Ile',leu:'Leu',lys:'Lys',met:'Met',mc:'Met+ Cys',phe:'Phe',pt:'Phe+ Tyr',thr:'Thr',trp:'Trp',val:'Val'};
+const SHORT={kcal:'Energie',prot:'Protein',fat:'Fett',ca:'Ca',p:'P',k:'K',na:'Na',cl:'Cl',mg:'Mg',cu:'Cu',j:'Jod',fe:'Fe',mn:'Mn',se:'Se',zn:'Zn',a:'A',d:'D',e:'E',b1:'B1',b2:'B2',b3:'B3',b5:'B5',b6:'B6',b9:'B9',b12:'B12',cho:'Cholin',bio:'Biotin',vc:'C',la:'LA',ala:'ALA',ed:'EPA+ DHA',arg:'Arg',his:'His',ile:'Ile',leu:'Leu',lys:'Lys',met:'Met',mc:'Met+ Cys',phe:'Phe',pt:'Phe+ Tyr',thr:'Thr',trp:'Trp',val:'Val'};
 // Feste Farbe je Gruppe, unabhängig von der Reihenfolge
-const CAT=['Fleisch','Innereien, Wild, Geflügel','Fisch','Ei und Milch','Gemüse und Obst','Kohlenhydrate','Öle und Zusätze','Eigene Produkte'];
+const CAT=['Fleisch','Innereien, Wild, Geflügel','Fisch','Ei und Milch','Gemüse und Obst','Kohlenhydrate','Öle und Zusätze','Eigene Futtermittel'];
 const catOf=f=>{if(f.s==='BLS'){const l=f.id[0];return'UW'.includes(l)?0:l==='V'?1:l==='T'?2:'ME'.includes(l)?3:'GF'.includes(l)?4:'CKHBDXYS'.includes(l)?5:6}const i=['Fleisch','Innereien','Fisch','Ei und Milch','Gemüse und Obst','Kohlenhydrate','Öle und Zusätze'].indexOf(f.g);return i<0?7:i};
 const p0=v=>v>0&&v<1?'<1\u00a0%':nf(v)+'\u00a0%';
 let picked=null;
@@ -131,7 +132,7 @@ function charts(d,s,rows=d.rows,C={comp:'comp',cov:'cov',fig:'fig'}){
   const I=NUT.map(([k,n,u])=>{const r=rate(k,t,s.miss,need);if(main)last.nut[k]=[r.v,need.need[k],r.st];return{k,n,u,need:need.need[k],...r}});
   const txt=x=>x.st==='none'||x.st==='info'?L[x.st]:nf(x.pct)+' % '+L[x.st];
   const info=x=>{
-    let o=x.need?`${sm(x.v)} von ${sm(x.need)} ${x.u} am Tag. `:`${sm(x.v)} ${x.u} am Tag. ${N} nennt für diese Lebensphase keinen Bedarf. `;
+    let o=x.need?`${sm(x.v)} von ${sm(x.need)} ${x.u} am Tag. `:`${sm(x.v)} ${x.u} am Tag. ${N} nennt für diese Lebensphase keinen Bedarf. ${{bio:'Gesunde Hunde brauchen Biotin normalerweise nicht zusätzlich.',vc:'Gesunde Hunde bilden Vitamin C selbst.'}[x.k]||''} `;
     if(x.part&&t.g)o+=`Keine Daten bei: ${s.miss[x.k].map(esc).join(', ')}. `;
     if(x.st==='over')o+=x.k==='kcal'?'Das ist mehr Energie, als der Hund braucht. ':`Die Obergrenze nach ${N} ist überschritten. `;
     const gap=x.need-x.v;if(x.k!=='kcal'&&gap>0&&x.st!=='ok'&&x.st!=='over'){const c=tips(x.k,gap);o+=c.length?'Die Lücke schließen rechnerisch: '+c.join(', ')+'. Danach alle anderen Werte prüfen.':'Keine der Zutaten schließt diese Lücke sinnvoll.'}
