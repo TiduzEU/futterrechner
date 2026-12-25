@@ -45,7 +45,7 @@ const FARBEN={gemalt:{c:'ea5f2a',d:'ae2f39',m:4},schwarz:{c:'k'},weiss:{c:'f7f3e
   schwarzloh:{c:'k',d:'b87538',m:1},braunloh:{c:'573220',d:'c08a55',m:1,leber:1},schwarzweiss:{c:'f7f3ea',d:'k',m:2},braunweiss:{c:'f7f3ea',d:'573220',m:2,leber:1},gestromt:{c:'a8703c',d:'2c1c14',m:3}};
 const KOPF={koenigspudel:[.565,1.355,1],kleinpudel:[.545,1.315,1.13],andere:[.235,1.20,1]}; // Kopfmitte und Kopfgröße für die Abzeichen
 const lin=h=>h==='k'?[[.0125,.0125,.015],0]:(()=>{const c=[0,2,4].map(i=>Math.pow(parseInt(h.substr(i,2),16)/255,2.2)),l=.3*c[0]+.6*c[1]+.1*c[2];return[c.map(x=>x/2.35),Math.min(1,l*1.25)]})();
-const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
+const dec=(b,T)=>{if(typeof b!=="string")return b;const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];o[c*4+r]=v}return o};
 function view(cv){
   const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return null;
@@ -53,6 +53,7 @@ function view(cv){
   let P,Q,quad,cur=null,fa=FARBEN.schwarz,gr=1;const bufs={};
   const init=()=>{P=prog(VS,FS);Q=prog(SV,SF);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);for(const k in bufs)delete bufs[k]};init();
   const load=k=>{if(bufs[k])return bufs[k];const d=HUND3D[k],b=(t,a)=>{const x=gl.createBuffer();gl.bindBuffer(t,x);gl.bufferData(t,a,gl.STATIC_DRAW);return x};
+    if(d.bauen&&!d.v)Object.assign(d,d.bauen()); // Netz erst beim ersten Anzeigen berechnen
     // Attribute mit Füllbytes, weil WebGL auf 4 Byte ausgerichtete Daten bevorzugt
     const v=dec(d.v,Uint16Array),a=dec(d.a,Int8Array),V=new Uint16Array(d.n*4),A=new Int8Array(d.n*8);for(let i=0;i<d.n;i++){V.set(v.subarray(i*3,i*3+3),i*4);A.set(a.subarray(i*5,i*5+3),i*8);A[i*8+4]=a[i*5+3];A[i*8+5]=a[i*5+4]}
     return bufs[k]={d,v:b(gl.ARRAY_BUFFER,V),a:b(gl.ARRAY_BUFFER,A),i:b(gl.ELEMENT_ARRAY_BUFFER,dec(d.i,Uint16Array))}};

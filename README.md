@@ -29,7 +29,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `usda-daten.js`: 42 Zutaten aus USDA SR28
 - `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
 - `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Pudel und ihre Anzeige
-- `hund3d-andere-1.js`, `hund3d-andere-2.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde
+- `hund3d-andere.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde, als Formeln
 - `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
 - `bls-zusatz.js`: Biotin und Vitamin C dazu, gleiche Reihenfolge
 
