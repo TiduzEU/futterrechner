@@ -1,5 +1,5 @@
 /* Offline-Speicher. WICHTIG: VERSION bei jeder Änderung an der App erhöhen, sonst bekommen Nutzer sie nicht. */
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 const CACHE='futterrechner-'+VERSION;
 const DATEIEN=["./", "index.html", "bls-daten.js", "hund3d.js", "hund3d-daten.js", "rechenkern.js", "usda-daten.js", "app.js", "speichern.js", "pwa.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(DATEIEN.map(u=>new Request(u,{cache:'reload'}))))));
