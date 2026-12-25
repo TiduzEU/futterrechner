@@ -106,8 +106,8 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <p>Futtermittel ohne Energieangabe: NRC-Gleichung aus Protein, Fett, Rohfaser und Kohlenhydraten. Lebensmittel: 4 kcal je g Protein und Kohlenhydrate, 9 kcal je g Fett.</p>
 <p>NRC-Energie: Kategorien von 95 bis 200 kcal je kg Stoffwechselgewicht. Haltung, Rasse und Kastration haben dort keine eigenen Zuschläge. Bei Welpen gilt 130 × 3,2 × (e^(−0,87 p) − 0,1), p ist der Anteil am Endgewicht.</p>
 <p>EASy ist aus einem Beispiel des Vorbilds abgeleitet: Deckung der knappsten Aminosäure × Summe des Bedarfs, geteilt durch das Protein. Harn-pH: Kationen-Anionen-Bilanz in mmol je 100 g Trockensubstanz × 0,019 + 6,5.</p>
-<p>Nährstoffe: wahlweise FEDIAF Nutritional Guidelines 2024, Tabelle III-3b, oder NRC 2006, empfohlene Zufuhr. NRC liegt bei Erwachsenen meist niedriger, weil FEDIAF Sicherheitszuschläge enthält.</p></div>
-<div><h2>Grenzen</h2><p>Lebensmittel: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Dazu 42 Zutaten aus USDA SR28. Der BLS enthält kein Selen und kein Cholin, die USDA-Liste kein Jod, keine Fettsäuren und keine Aminosäuren. Auch bei selbst erfassten Futtermitteln fehlen Aminosäuren. Solche Lücken stehen als „keine Daten“ da und belegen keinen Mangel.</p>
+<p>Nährstoffe: wahlweise FEDIAF Nutritional Guidelines 2024, Tabelle III-3b, oder NRC 2006, empfohlene Zufuhr. NRC liegt bei Erwachsenen meist niedriger, weil FEDIAF Sicherheitszuschläge enthält. Für Biotin und Vitamin C steht in beiden kein Bedarf für Hunde, die App zeigt dort nur die Menge.</p></div>
+<div><h2>Grenzen</h2><p>Lebensmittel: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Dazu 42 Zutaten aus USDA SR28. Der BLS enthält kein Selen und kein Cholin, die USDA-Liste kein Jod, kein Biotin, keine Fettsäuren und keine Aminosäuren. Auch bei selbst erfassten Futtermitteln fehlen Aminosäuren. Solche Lücken stehen als „keine Daten“ da und belegen keinen Mangel.</p>
 <p>Die Warnungen zu giftigen Zutaten sind nicht vollständig. Vitamin A aus Gemüse wird für Hunde eher überschätzt.</p>
 <p>Das Ergebnis ist ein Startwert und ersetzt keine tierärztliche Ernährungsberatung. Das gilt besonders für Welpen, trächtige und kranke Hunde.</p></div></div></section></div><style>#warn{background:var(--bg)}#warn{color:var(--red);font-weight:700}.li{border-top:1px solid var(--line);padding:12px 0}.li .btns{margin:8px 0 0}.li button{padding:6px 12px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:5px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}dialog{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog .top{position:sticky;top:-20px;background:var(--bg);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;z-index:1}.chg input{border-color:var(--red)}.fl{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ink);cursor:pointer}.fl:focus-within{outline:3px solid var(--red)}.fl input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}</style>
 </div>
@@ -175,6 +175,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <script src="hund3d-daten.js"></script>
 <script src="hund3d.js"></script>
 <script src="bls-daten.js"></script>
+<script src="bls-zusatz.js"></script>
 <script src="rechenkern.js"></script>
 <script src="usda-daten.js"></script>
 <script src="app.js"></script>

@@ -30,6 +30,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
 - `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Hunde und ihre Anzeige
 - `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
+- `bls-zusatz.js`: Biotin und Vitamin C dazu, gleiche Reihenfolge
 
 ## Quellen
 
