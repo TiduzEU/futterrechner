@@ -1,13 +1,14 @@
 /* ===== Rechenkern: reine Funktionen, ohne Seitenzugriff ===== */
 // Empfehlungen je 1000 kcal ME, FEDIAF Nutritional Guidelines 2024, Tab. III-3b
 // [Schlüssel, Name, Einheit, Adult (95 kcal/kg^0,75), frühes Wachstum/Reproduktion, spätes Wachstum]
+// Reihenfolge: Calcium und Phosphor zuerst (gehören über das Verhältnis zusammen), sonst alphabetisch, Vitamine A, B1–B12, C, D, E.
+// Biotin und Vitamin C haben keine Empfehlung für Hunde
 const NUT=[
 ['prot','Protein','g',52.1,62.5,50],['fat','Fett','g',13.75,21.25,21.25],
-['ca','Calcium','mg',1450,2500,2000],['p','Phosphor','mg',1160,2250,1750],['k','Kalium','mg',1450,1100,1100],['na','Natrium','mg',290,550,550],['cl','Chlorid','mg',430,830,830],['mg','Magnesium','mg',200,100,100],
-['cu','Kupfer','mg',2.08,2.75,2.75],['j','Jod','mg',.3,.38,.38],['fe','Eisen','mg',10.4,22,22],['mn','Mangan','mg',1.67,1.4,1.4],['se','Selen','µg',67.5,100,100],['zn','Zink','mg',20.8,25,25],
-['a','Vitamin A','IE',1754,1250,1250],['d','Vitamin D','IE',159,138,125],['e','Vitamin E','IE',10.4,12.5,12.5],['b1','Vitamin B1','mg',.62,.45,.45],['b2','Vitamin B2','mg',1.74,1.05,1.05],['b3','Niacin (B3)','mg',4.74,3.4,3.4],['b5','Pantothensäure (B5)','mg',4.11,3,3],['b6','Vitamin B6','mg',.42,.3,.3],['b9','Folsäure (B9)','µg',74.7,54,54],['b12','Vitamin B12','µg',9.68,7,7],['cho','Cholin','mg',474,425,425],['bio','Biotin','µg',0,0,0],['vc','Vitamin C','mg',0,0,0], // ohne Empfehlung für Hunde
-
-['la','Linolsäure (LA)','g',3.82,3.25,3.25],['ala','Alpha-Linolensäure (ALA)','g',0,.2,.2],['ed','EPA + DHA','g',0,.13,.13],
+['ca','Calcium','mg',1450,2500,2000],['p','Phosphor','mg',1160,2250,1750],['cl','Chlorid','mg',430,830,830],['k','Kalium','mg',1450,1100,1100],['mg','Magnesium','mg',200,100,100],['na','Natrium','mg',290,550,550],
+['fe','Eisen','mg',10.4,22,22],['j','Jod','mg',.3,.38,.38],['cu','Kupfer','mg',2.08,2.75,2.75],['mn','Mangan','mg',1.67,1.4,1.4],['se','Selen','µg',67.5,100,100],['zn','Zink','mg',20.8,25,25],
+['a','Vitamin A','IE',1754,1250,1250],['b1','Vitamin B1','mg',.62,.45,.45],['b2','Vitamin B2','mg',1.74,1.05,1.05],['b3','Niacin (B3)','mg',4.74,3.4,3.4],['b5','Pantothensäure (B5)','mg',4.11,3,3],['b6','Vitamin B6','mg',.42,.3,.3],['bio','Biotin (B7)','µg',0,0,0],['b9','Folsäure (B9)','µg',74.7,54,54],['b12','Vitamin B12','µg',9.68,7,7],['vc','Vitamin C','mg',0,0,0],['d','Vitamin D','IE',159,138,125],['e','Vitamin E','IE',10.4,12.5,12.5],['cho','Cholin','mg',474,425,425],
+['ala','Alpha-Linolensäure (ALA)','g',0,.2,.2],['ed','EPA + DHA','g',0,.13,.13],['la','Linolsäure (LA)','g',3.82,3.25,3.25],
 ['arg','Arginin','g',1.51,2.04,1.84],['his','Histidin','g',.67,.98,.63],['ile','Isoleucin','g',1.33,1.63,1.25],['leu','Leucin','g',2.37,3.23,2],['lys','Lysin','g',1.22,2.2,1.75],['met','Methionin','g',1.16,.88,.65],['mc','Methionin + Cystein','g',2.21,1.75,1.33],['phe','Phenylalanin','g',1.56,1.63,1.25],['pt','Phenylalanin + Tyrosin','g',2.58,3.25,2.5],['thr','Threonin','g',1.51,2.03,1.6],['trp','Tryptophan','g',.49,.58,.53],['val','Valin','g',1.71,1.7,1.4]];
 // NRC 2006, empfohlene Zufuhr (RA) je 1000 kcal ME: [Adult, Welpe 4-14 Wochen, Welpe ab 14 Wochen, Trächtigkeit/Laktation]
 // Umgerechnet: Vitamin A 379 RE = 1262 IE, Vitamin D 3,4 µg = 136 IE, Vitamin E 7,5 mg = 11,2 IE
