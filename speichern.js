@@ -36,7 +36,7 @@ const hk=x=>low(x).replace(/\s*\([^)]*\)/,'').replace(/\s/g,'');
 const cell=v=>{if(v==null)return'';if(typeof v==='number')return String(v).replace('.',',');v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return/[;,"\r\n\t]|^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const unq=s=>s.replace(/^'(?=[=+\-@\t])/,'');
 const pn=s=>{s=s.replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return/^\d*\.?\d+(e[+-]?\d+)?$/i.test(s)?+s:NaN};
-const SELF={rasse:'Rasse',act:'Aktivität',group:'Haltung',status:'Status',breed:'Energiebedarf der Rasse',norm:'Bedarfswerte nach',en:'Energiebedarf nach',nrcf:'NRC-Kategorie'},DNUM={w:'Gewicht, kg',ideal:'Idealgewicht, kg',pups:'Welpen',week:'Säugewoche'};
+const SELF={rasse:'Rasse',farbe:'Farbe',act:'Aktivität',group:'Haltung',status:'Status',breed:'Energiebedarf der Rasse',norm:'Bedarfswerte nach',en:'Energiebedarf nach',nrcf:'NRC-Kategorie'},DNUM={w:'Gewicht, kg',ideal:'Idealgewicht, kg',pups:'Welpen',week:'Säugewoche'};
 const optT=(id,v)=>[...$(id).options].find(o=>o.value===String(v??''))?.textContent||'';
 const chunk=o=>(JSON.stringify(o).match(/[^]{1,30000}/g)||[]).map(x=>'~'+x+'~'); // Excel fasst höchstens 32767 Zeichen je Zelle
 const unchunk=a=>JSON.parse(a.filter(Boolean).map(x=>x.replace(/^~|~$/g,'')).join(''));
@@ -70,7 +70,7 @@ function readAll(t){
     S.dogs=nr.map((x,i)=>{const o=dog0(),name=x.s('Name')||'Hund',was=old.find(d=>d.name===name);o.name=name.slice(0,20);
       const b=x.s('Geburtsdatum')||'',bi=dateOf(b);if(bi)o.birth=bi;else if(b)err.push(`Hunde, Geburtsdatum: „${b.slice(0,20)}“`);
       for(const[k,l]of Object.entries(DNUM)){const v=x.n(l);if(v!=null)o[k]=k==='week'?String(v):v}
-      for(const[k,l]of Object.entries(SELF)){const v=x.s(l);if(!v)continue;const p=[...$('d-'+k).options].find(q=>hk(q.textContent)===hk(v)||q.value===v||low(q.textContent)===low(v));if(p)o[k]=p.value;else err.push(`Hunde, ${l}: „${v.slice(0,20)}“`)}
+      for(const[k,l]of Object.entries(SELF)){let v=x.s(l);if(!v)continue;if(k==='rasse'&&low(v)==='königspudel')v='Großpudel';const p=[...$('d-'+k).options].find(q=>hk(q.textContent)===hk(v)||q.value===v||low(q.textContent)===low(v));if(p)o[k]=p.value;else err.push(`Hunde, ${l}: „${v.slice(0,20)}“`)}
       // „aktiv (130)“ und „jung, aktiv (140)“ eindeutig über den ganzen Text
       const nv=x.s(SELF.nrcf);if(nv){const p=[...$('d-nrcf').options].find(q=>low(q.textContent)===low(nv));if(p)o.nrcf=p.value}
       if(x.s('Geöffnet')==='ja')S.cur=i;
