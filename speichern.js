@@ -73,6 +73,7 @@ function readAll(t){
       for(const[k,l]of Object.entries(SELF)){let v=x.s(l);if(!v)continue;if(k==='rasse'&&low(v)==='königspudel')v='Großpudel';const p=[...$('d-'+k).options].find(q=>hk(q.textContent)===hk(v)||q.value===v||low(q.textContent)===low(v));if(p)o[k]=p.value;else err.push(`Hunde, ${l}: „${v.slice(0,20)}“`)}
       // „aktiv (130)“ und „jung, aktiv (140)“ eindeutig über den ganzen Text
       const nv=x.s(SELF.nrcf);if(nv){const p=[...$('d-nrcf').options].find(q=>low(q.textContent)===low(nv));if(p)o.nrcf=p.value}
+      if(!x.s('Farbe'))o.farbe=farbe0(o.rasse);
       if(x.s('Geöffnet')==='ja')S.cur=i;
       if(!P.Rationen)o.rows=was?.rows||[];if(!P.Futter&&was)o.feed=was.feed;if(!P.Berechnungen&&was)o.saves=was.saves;if(!P.Tagebuch&&was)o.diary=was.diary;return o});
   }

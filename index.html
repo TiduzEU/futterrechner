@@ -36,7 +36,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <div class="band" style="padding-block:0"><div class="in"><div class="note" id="msg" role="status" hidden></div></div></div>
 <main><div class="tab" id="hund" role="tabpanel" aria-labelledby="t-hund"><section class="band hero"><div class="in">
 <div class="id3"><div><label>Rasse<select id="d-rasse"><option value="andere">Andere</option><option value="kleinpudel">Kleinpudel</option><option value="koenigspudel">Großpudel</option></select></label>
-<label>Farbe<select id="d-farbe"><optgroup label="Einfarbig"><option value="schwarz">Schwarz</option><option value="weiss">Weiß</option><option value="creme">Creme</option><option value="apricot">Apricot</option><option value="rot">Rot</option><option value="braun">Braun</option><option value="cafe">Café au Lait</option><option value="silber">Silber</option><option value="grau">Grau (Blau)</option></optgroup><optgroup label="Mehrfarbig"><option value="schwarzloh">Schwarz mit Loh (Black and Tan)</option><option value="braunloh">Braun mit Loh</option><option value="schwarzweiss">Schwarz-Weiß (Harlekin)</option><option value="braunweiss">Braun-Weiß</option><option value="gestromt">Gestromt</option></optgroup></select></label>
+<label>Farbe<select id="d-farbe"><option value="gemalt">Orangerot</option><optgroup label="Einfarbig"><option value="schwarz">Schwarz</option><option value="weiss">Weiß</option><option value="creme">Creme</option><option value="apricot">Apricot</option><option value="rot">Rot</option><option value="braun">Braun</option><option value="cafe">Café au Lait</option><option value="silber">Silber</option><option value="grau">Grau (Blau)</option></optgroup><optgroup label="Mehrfarbig"><option value="schwarzloh">Schwarz mit Loh (Black and Tan)</option><option value="braunloh">Braun mit Loh</option><option value="schwarzweiss">Schwarz-Weiß (Harlekin)</option><option value="braunweiss">Braun-Weiß</option><option value="gestromt">Gestromt</option></optgroup></select></label>
 <label>Name<input id="d-name" maxlength="20"></label><div class="btns"><button id="newdog" class="alt">Neuer Hund</button><button id="deldog" class="alt">Hund löschen</button></div></div>
 <div><canvas id="dog3d" tabindex="0" role="img" hidden></canvas><p class="sub" id="dog3dinfo" style="text-align:center;margin:4px 0 0" hidden></p></div></div>
 <div class="two"><div>
@@ -174,6 +174,8 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <dialog id="ed" aria-labelledby="edt"></dialog>
 <footer class="band sub" style="padding-block:18px"><div class="in">Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Daten“.</div></footer>
 <script src="hund3d-daten.js"></script>
+<script src="hund3d-andere-1.js"></script>
+<script src="hund3d-andere-2.js"></script>
 <script src="hund3d.js"></script>
 <script src="bls-daten.js"></script>
 <script src="bls-zusatz.js"></script>
