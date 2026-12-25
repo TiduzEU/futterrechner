@@ -12,10 +12,11 @@ const bad=f=>{const n=f.n+' '+(f.feed?.note?.match(/vorbefüllt aus BLS 4\.0: (.
 const TIPS=FOODS.filter(f=>f.s!=='BLS'||('CFGKMQTUV'.includes(f.id[0])&&/( roh|gekocht|gedünstet)$|^[^,]*$/.test(f.n)||f.id==='R114000')&&!/angereichert|Pulver|getrocknet|Loganbeere/.test(f.n)).filter(f=>!bad(f));
 /* ---- Felder ---- */
 const MACRO=[['prot','Protein'],['fat','Fett'],['fib','Rohfaser'],['ash','Rohasche'],['h2o','Feuchte']];
-const MIN=[['ca','Calcium'],['p','Phosphor'],['k','Kalium'],['na','Natrium'],['cl','Chlorid'],['mg','Magnesium']];
-const FA=[['n3','Omega-3-Fettsäuren'],['n6','Omega-6-Fettsäuren'],['la','Linolsäure (LA)'],['ala','Linolensäure (ALA)'],['epa','EPA'],['dha','DHA']];
-const TR=[['cu','Kupfer'],['j','Jod'],['fe','Eisen'],['mn','Mangan'],['se','Selen'],['zn','Zink'],['a','Vitamin A'],['d','Vitamin D'],['e','Vitamin E'],['b1','Vitamin B1'],['b2','Vitamin B2'],['b3','Niacin (B3)'],['b5','Pantothensäure (B5)'],['b6','Vitamin B6'],['b9','Folsäure (B9)'],['b12','Vitamin B12'],['cho','Cholin'],['bio','Biotin (B7)'],['vc','Vitamin C']];
-const MICRO=[...MIN,...FA,...TR],COMP=[...MACRO,...MICRO];
+const MIN=[['ca','Calcium'],['p','Phosphor'],['cl','Chlorid'],['k','Kalium'],['mg','Magnesium'],['na','Natrium']];
+const FA=[['n3','Omega-3-Fettsäuren'],['ala','Linolensäure (ALA)'],['epa','EPA'],['dha','DHA'],['n6','Omega-6-Fettsäuren'],['la','Linolsäure (LA)']];
+const SP=[['fe','Eisen'],['j','Jod'],['cu','Kupfer'],['mn','Mangan'],['se','Selen'],['zn','Zink']];
+const VI=[['a','Vitamin A'],['b1','Vitamin B1'],['b2','Vitamin B2'],['b3','Niacin (B3)'],['b5','Pantothensäure (B5)'],['b6','Vitamin B6'],['bio','Biotin (B7)'],['b9','Folsäure (B9)'],['b12','Vitamin B12'],['vc','Vitamin C'],['d','Vitamin D'],['e','Vitamin E'],['cho','Cholin']],TR=[...SP,...VI];
+const MICRO=[...MIN,...TR,...FA],COMP=[...MACRO,...MICRO];
 /* Einheiten: Gramm je 100 g Futter. IE nur bei Vitamin A (0,3 µg Retinol), D (0,025 µg) und E (1 mg Tocopherylacetat) */
 const UNIT={'%':1,'g/kg':.1,'mg/kg':1e-4,'µg/kg':1e-7},IE={a:3e-7,d:2.5e-8,e:1e-3},INT={mg:1e-3,'µg':1e-6,g:1};
 const uG=(u,k)=>u==='IE/kg'?IE[k]/10:UNIT[u]||1,iG=k=>IE[k]||INT[(NUT.find(n=>n[0]===k)||[])[2]]||1;
@@ -23,9 +24,9 @@ const units=k=>[...Object.keys(UNIT),...(IE[k]?['IE/kg']:[])];
 const amt=(f,k)=>+((num(f[k])||0)*uG(f.u?.[k]||'%',k)/iG(k)).toPrecision(8); // interne Einheit je 100 g
 const mac=(f,k)=>k==='h2o'&&num(f[k])==null?10:amt(f,k);
 const NV0=[['ret','Retinol, IE'],['xyl','Xylit, g'],['alc','Alkohol, g']];
-const EDIT=[['kcal','Energie, kcal'],['prot','Protein, g'],['fat','Fett, g'],['nfe','Kohlenhydrate, g'],['fib','Ballaststoffe, g'],['ash','Rohasche, g'],['h2o','Wasser, g'],...NUT.slice(2,28).map(n=>[n[0],n[1]+', '+n[2]]),['ala','Linolensäure (ALA), g'],['epa','EPA, g'],['dha','DHA, g'],['n3','Omega-3 gesamt, g'],['n6','Omega-6 gesamt, g'],...[['arg','Arginin'],['his','Histidin'],['ile','Isoleucin'],['leu','Leucin'],['lys','Lysin'],['met','Methionin'],['cys','Cystein'],['phe','Phenylalanin'],['tyr','Tyrosin'],['thr','Threonin'],['trp','Tryptophan'],['val','Valin']].map(([k,l])=>[k,l+', g'])],VK=[...EDIT.map(e=>e[0]),'ret','xyl','alc'];
-[MACRO,MIN,FA,TR].forEach((G,i)=>$('g'+i).innerHTML=G.map(([k,l])=>`<label>${l}<span><input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"><select id="u-${k}" aria-label="Einheit ${l}">${units(k).map(u=>`<option>${u}</option>`).join('')}</select></span></label>`).join(''));
-$('g4').innerHTML=[['price','Preis je Packung, €'],['pack','Inhalt je Packung, g']].map(([k,l])=>`<label>${l}<input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"></label>`).join('');
+const EDIT=[['kcal','Energie, kcal'],['prot','Protein, g'],['fat','Fett, g'],['nfe','Kohlenhydrate, g'],['fib','Ballaststoffe, g'],['ash','Rohasche, g'],['h2o','Wasser, g'],...[['arg','Arginin'],['his','Histidin'],['ile','Isoleucin'],['leu','Leucin'],['lys','Lysin'],['met','Methionin'],['cys','Cystein'],['phe','Phenylalanin'],['tyr','Tyrosin'],['thr','Threonin'],['trp','Tryptophan'],['val','Valin']].map(([k,l])=>[k,l+', g']),...NUT.slice(2,27).map(n=>[n[0],n[1]+', '+n[2]]),['n3','Omega-3 gesamt, g'],['ala','Linolensäure (ALA), g'],['epa','EPA, g'],['dha','DHA, g'],['n6','Omega-6 gesamt, g'],['la','Linolsäure (LA), g']],VK=[...EDIT.map(e=>e[0]),'ret','xyl','alc'];
+[MACRO,MIN,SP,VI,FA].forEach((G,i)=>$('g'+i).innerHTML=G.map(([k,l])=>`<label>${l}<span><input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"><select id="u-${k}" aria-label="Einheit ${l}">${units(k).map(u=>`<option>${u}</option>`).join('')}</select></span></label>`).join(''));
+$('g5').innerHTML=[['price','Preis je Packung, €'],['pack','Inhalt je Packung, g']].map(([k,l])=>`<label>${l}<input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"></label>`).join('');
 const DF=['name','rasse','farbe','birth','w','ideal','act','group','status','breed','norm','en','nrcf','pups','week'],FF=['brand','name','en',...COMP.map(m=>m[0]),'price','pack','note'];
 /* ---- Zustand ---- */
 // Feuchte steht sichtbar mit 10 % im Feld, statt still angenommen zu werden
@@ -236,9 +237,10 @@ $('hits').addEventListener('click',e=>{const id=e.target.closest('[data-a]')?.da
   mark();R.push({id,g:/^[QR]/.test(id)&&f.s==='BLS'||f.g==='Öle und Zusätze'?1:50});$('q').value='';$('hits').innerHTML='';$('addmsg').textContent=f.n+' hinzugefügt.';all()});
 /* ---- Zutatenwerte ändern ---- */
 let edId;
+const HEAD={kcal:'Energie und Makronährstoffe',arg:'Aminosäuren',ca:'Mineralstoffe',fe:'Spurenelemente',a:'Vitamine',n3:'Fettsäuren'};
 function edit(id){
   const b=raw(id);if(!b)return;edId=id;mark();const own=!BASE.has(id),f=find(id),m=S.mods[id]||{};
-  $('ed').innerHTML=`<h2 id="edt">${esc(f.n)}</h2><p class="sub">Werte je 100 g. ${own?'Eigene Zutat.':'Quelle: '+esc(b.s)+'. Das Original bleibt erhalten.'} Leer heißt „keine Daten“. Leere Energie wird aus Protein, Fett und Kohlenhydraten berechnet.</p><div class="top"><button data-ed="ok">Fertig</button>${own?'<button class="alt" data-ed="del">Zutat löschen</button>':'<button class="alt" data-ed="reset">Originalwerte</button>'}</div>${own?`<label style="margin-bottom:14px">Name<input id="e-n" maxlength="80" value="${esc(f.n)}"></label>`:''}<div class="f">${EDIT.map(([k,l])=>`<label class="${k in m?'chg':''}">${l}<input id="e-${k}" type="number" min="0" step="any" inputmode="decimal" value="${f[k]??''}"><span class="sub" id="o-${k}" style="font-weight:400">${own?'':'Original: '+(b[k]==null?(k==='kcal'?nf(foodKcal(b))+' berechnet':'keine Daten'):nf(b[k],3))}</span></label>`).join('')}</div>${b.feed?.note?`<h3>Inhaltsstoffe</h3><p style="white-space:pre-wrap">${esc(b.feed.note)}</p>`:''}`;
+  $('ed').innerHTML=`<h2 id="edt">${esc(f.n)}</h2><p class="sub">Werte je 100 g. ${own?'Eigene Zutat.':'Quelle: '+esc(b.s)+'. Das Original bleibt erhalten.'} Leer heißt „keine Daten“. Leere Energie wird aus Protein, Fett und Kohlenhydraten berechnet.</p><div class="top"><button data-ed="ok">Fertig</button>${own?'<button class="alt" data-ed="del">Zutat löschen</button>':'<button class="alt" data-ed="reset">Originalwerte</button>'}</div>${own?`<label style="margin-bottom:14px">Name<input id="e-n" maxlength="80" value="${esc(f.n)}"></label>`:''}<div class="f">${EDIT.map(([k,l])=>`${HEAD[k]?`<h3 style="grid-column:1/-1;margin:14px 0 0">${HEAD[k]}</h3>`:''}<label class="${k in m?'chg':''}">${l}<input id="e-${k}" type="number" min="0" step="any" inputmode="decimal" value="${f[k]??''}"><span class="sub" id="o-${k}" style="font-weight:400">${own?'':'Original: '+(b[k]==null?(k==='kcal'?nf(foodKcal(b))+' berechnet':'keine Daten'):nf(b[k],3))}</span></label>`).join('')}</div>${b.feed?.note?`<h3>Inhaltsstoffe</h3><p style="white-space:pre-wrap">${esc(b.feed.note)}</p>`:''}`;
   if(!$('ed').open)$('ed').showModal();
 }
 $('ed').addEventListener('input',e=>{const k=e.target.id.slice(2),b=raw(edId),own=!BASE.has(edId);if(!b)return;
