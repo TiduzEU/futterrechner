@@ -299,10 +299,10 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <p>NRC-Energie: Kategorien von 95 bis 200 kcal je kg Stoffwechselgewicht. Haltung, Rasse und Kastration haben dort keine eigenen Zuschläge. Bei Welpen gilt 130 × 3,2 × (e^(−0,87 p) − 0,1), p ist der Anteil am Endgewicht.</p>
 <p>EASy ist aus einem Beispiel des Vorbilds abgeleitet: Deckung der knappsten Aminosäure × Summe des Bedarfs, geteilt durch das Protein. Harn-pH: Kationen-Anionen-Bilanz in mmol je 100 g Trockensubstanz × 0,019 + 6,5.</p>
 <p>Nährstoffe: wahlweise FEDIAF Nutritional Guidelines 2024, Tabelle III-3b, oder NRC 2006, empfohlene Zufuhr. NRC liegt bei Erwachsenen meist niedriger, weil FEDIAF Sicherheitszuschläge enthält. Für Biotin und Vitamin C steht in beiden kein Bedarf für Hunde, die App zeigt dort nur die Menge.</p></details></div></section>
-<section class="band"><div class="in"><details class="gross" id="grenzen"><summary><h2>Grenzen</h2></summary><p>Der BLS enthält kein Selen und kein Cholin, die USDA-Liste kein Jod, kein Biotin und keine Fettsäuren. Bei selbst erfassten Futtermitteln sind Aminosäuren unbekannt, solange du keine einträgst. Solche Lücken stehen als „keine Daten“ da und belegen keinen Mangel.</p>
+<section class="band"><div class="in"><details class="gross" id="grenzen"><summary><h2>Grenzen</h2></summary><p>Der BLS enthält kein Cholin und kein Selen. Selen ist bei rund 2.400 Lebensmitteln aus deutschen Messwerten oder der USDA ergänzt. US-Werte liegen oft höher als hiesige, weil europäische Böden weniger Selen enthalten. Bei den übrigen, etwa Hirse, Hülsenfrüchten und Brot, bleibt Selen offen. In der USDA-Liste fehlen Jod, Biotin und Fettsäuren. Bei selbst erfassten Futtermitteln sind Aminosäuren unbekannt, solange du keine einträgst. Solche Lücken stehen als „keine Daten“ da und belegen keinen Mangel.</p>
 <p>Die Warnungen zu giftigen Zutaten sind nicht vollständig. Vitamin A aus Gemüse wird für Hunde eher überschätzt.</p>
 <p>Das Ergebnis ist ein Startwert und ersetzt keine tierärztliche Ernährungsberatung. Das gilt besonders für Welpen, trächtige und kranke Hunde.</p></details></div></section>
-<section class="band"><div class="in"><details class="gross" id="quellen"><summary><h2>Quellen</h2></summary><p>Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Dazu 42 Zutaten aus USDA SR28. Aminosäuren, die im BLS fehlen, sind bei 200 Lebensmitteln aus USDA FoodData Central ergänzt (SR Legacy 2018, Foundation Foods 2026), umgerechnet auf den Proteingehalt. Der Eintrag nennt dann beide Quellen.</p><p>Bedarfswerte: FEDIAF Nutritional Guidelines 2024 und NRC 2006.</p></details></div></section>
+<section class="band"><div class="in"><details class="gross" id="quellen"><summary><h2>Quellen</h2></summary><p>Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Dazu 42 Zutaten aus USDA SR28. Aminosäuren, die im BLS fehlen, sind bei 200 Lebensmitteln aus USDA FoodData Central ergänzt (SR Legacy 2018, Foundation Foods 2026), umgerechnet auf den Proteingehalt. Der Eintrag nennt dann beide Quellen. Selen: <a href="https://doi.org/10.1007/s00394-022-02990-0" rel="noopener noreferrer">Übersicht des Max Rubner-Instituts zu Selen in Deutschland, European Journal of Nutrition 2023</a>, CC BY 4.0, und USDA SR Legacy. Die Werte sind auf den Proteingehalt umgerechnet und ähnlichen Lebensmitteln zugeordnet.</p><p>Bedarfswerte: FEDIAF Nutritional Guidelines 2024 und NRC 2006.</p></details></div></section>
 </div>
 </main>
 <span id="hitn" class="vh" role="status"></span>
@@ -312,6 +312,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <script src="bls-daten.js"></script>
 <script src="bls-zusatz.js"></script>
 <script src="aminos.js"></script>
+<script src="selen.js"></script>
 <script src="rechenkern.js"></script>
 <script src="usda-daten.js"></script>
 <script src="app.js"></script>
