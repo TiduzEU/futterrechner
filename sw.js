@@ -1,5 +1,5 @@
 /* Offline-Speicher. WICHTIG: VERSION bei jeder Änderung an der App erhöhen, sonst bekommen Nutzer sie nicht. */
-const VERSION='1.16.2';
+const VERSION='1.16.3';
 const CACHE='futterrechner-'+VERSION;
 const DATEIEN=["./", "index.html", "bls-daten.js", "bls-zusatz.js", "aminos.js", "hund3d.js", "hund3d-daten.js", "hund3d-andere.js", "rechenkern.js", "usda-daten.js", "app.js", "druck.js", "speichern.js", "pwa.js", "impressum.html", "datenschutz.html", "recht.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "pudel-logo-hell.svg", "pudel-logo-dunkel.svg", "IMG-20261226-WA0003.jpg", "IMG-20261226-WA0004.jpg"];
 // Schriften sind Zugabe: Fehlen sie, läuft die App mit Systemschriften

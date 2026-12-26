@@ -194,7 +194,7 @@ function importFrage(t){
     <div class="btns"><button data-imp="plus"${nix?' disabled':''}>Nur ergänzen: Neues und Geändertes übernehmen</button><button data-imp="neu" class="alt">Alles überschreiben</button><button data-imp="" class="alt">Abbrechen</button></div>`;
   $('imp').onclick=e=>{const a=e.target.closest('[data-imp]')?.dataset.imp;if(a==null)return;$('imp').close();
     if(a==='neu')nimm(N,m);
-    if(a==='plus'){const s=norm(E.Z);s.view=S.view;nimm(s,`Ergänzt. ${[neu.length?'Neu: '+neu.join(', '):'',an.length?'Geändert: '+an.join(', '):''].filter(Boolean).join('. ')}.${hinweis?' '+hinweis:''} „Rückgängig“ stellt den vorherigen Stand wieder her.`)}};
+    if(a==='plus'){const s=norm(E.Z);nimm(s,`Ergänzt. ${[neu.length?'Neu: '+neu.join(', '):'',an.length?'Geändert: '+an.join(', '):''].filter(Boolean).join('. ')}.${hinweis?' '+hinweis:''} „Rückgängig“ stellt den vorherigen Stand wieder her.`)}};
   $('imp').showModal()}
 const readFile=async f=>{const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}}; // Excel speichert oft als ANSI
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f){say('Die Datei wird gelesen …');await new Promise(r=>setTimeout(r,40));importFrage(await readFile(f));if($('msg').textContent.startsWith('Die Datei wird'))say('')}e.target.value=''});

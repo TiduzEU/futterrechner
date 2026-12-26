@@ -20,7 +20,7 @@ const KJ=4.184;
 const val=(f,k)=>k==='ed'?(f.epa==null&&f.dha==null?null:(f.epa||0)+(f.dha||0)):k==='mc'?(f.met==null||f.cys==null?null:f.met+f.cys):k==='pt'?(f.phe==null||f.tyr==null?null:f.phe+f.tyr):f[k];
 function ageDays(birth,now=new Date()){const[y,m,d]=birth.split('-').map(Number);return Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5)}
 function dogNeed(d,now){
-  const w=+d.w,ideal=+d.ideal,age=ageDays(d.birth,now),notes=[],parts=[];
+  const w=+d.w,ideal=+d.ideal,age=ageDays(d.birth,now),notes=[],parts=[]; // parts: [Name, Wert, Bezug]. Ohne Bezug: kcal je kg Stoffwechselgewicht, 'kg': je kg Körpergewicht, '%': Zuschlag auf die Summe
   if(!(w>0&&ideal>0)||!(age>=0))return null;
   const repro=['t1','t2','lakt'].includes(d.status),grow=!repro&&age<365;
   const stage=repro?'repro':age<98?'early':grow?'late':'adult';
@@ -32,12 +32,12 @@ function dogNeed(d,now){
     if(age<56)notes.push('Der Welpe ist jünger als 8 Wochen. In diesem Alter bitte nur nach tierärztlicher Vorgabe füttern.');
   }else if(d.status==='t1'||d.status==='t2'){
     kcal=132*sg+(d.status==='t2'?26*w:0);parts.push(['Trächtigkeit',132]);
-    if(d.status==='t2')parts.push(['ab Woche 5, kcal je kg Körpergewicht',26]);
+    if(d.status==='t2')parts.push(['Zuschlag ab Woche 5',26,'kg']);
   }else if(d.status==='lakt'){
     const n=Math.min(8,Math.max(1,+d.pups||1)),L=[.75,.95,1.1,1.2][(+d.week||1)-1];
     // NRC/FEDIAF: 24 kcal je kg für Welpe 1-4, 12 kcal je kg für Welpe 5-8
     const add=(24*Math.min(n,4)+12*Math.max(0,n-4))*L;
-    kcal=145*sg+add*w;parts.push(['Laktation',145],[`${n} Welpen, kcal je kg Körpergewicht`,+add.toFixed(1)]);
+    kcal=145*sg+add*w;parts.push(['Laktation',145],[`Zuschlag für ${n} Welpen, Säugewoche ${+d.week||1}`,+add.toFixed(1),'kg']);
   }else{
     let f;
     if(nrcE&&+d.nrcf>0){f=+d.nrcf;parts.push(['NRC: gewählter Faktor',f])}
@@ -50,7 +50,7 @@ function dogNeed(d,now){
     if(+d.breed)add(+d.breed>0?'Rasse mit erhöhtem Bedarf':'Rasse mit geringem Bedarf',+d.breed);}
     kcal=f*sg;const r=w/ideal;
     if(r>=1.1){kcal=70*sg;parts.length=0;parts.push(['Übergewicht: Ruhebedarf',70]);notes.push(`${Math.round((r-1)*100)} % über dem Idealgewicht. Gerechnet wird mit dem Ruhebedarf zum Abnehmen. Eine Diät bitte tierärztlich begleiten und regelmäßig wiegen.`)}
-    else if(r<=.9){kcal*=1.2;parts.push(['Untergewicht: Zuschlag 20 %',null]);notes.push(`${Math.round((1-r)*100)} % unter dem Idealgewicht. Gerechnet wird mit 20 % Zuschlag. Die Ursache bitte tierärztlich abklären.`)}
+    else if(r<=.9){kcal*=1.2;parts.push(['Untergewicht',20,'%']);notes.push(`${Math.round((1-r)*100)} % unter dem Idealgewicht. Gerechnet wird mit 20 % Zuschlag. Die Ursache bitte tierärztlich abklären.`)}
   }
   const need={},max={};
   for(const[k,,,ad,early,late]of NUT){
