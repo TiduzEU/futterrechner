@@ -1,26 +1,26 @@
 /* ---- Speichern und laden ---- */
 const pick=f=>{const o={id:String(f.id),n:String(f.n||'Zutat').slice(0,120),g:String(f.g||'').slice(0,60),s:String(f.s||'').slice(0,30)};for(const k of VK)if(f[k]!=null&&isFinite(f[k]))o[k]=+f[k];if(f.feed&&typeof f.feed==='object')o.feed=clone(f.feed);return o};
 const cleanMods=m=>Object.fromEntries(Object.entries(m||{}).filter(([i,v])=>v&&typeof v==='object').map(([i,v])=>[i,Object.fromEntries(VK.filter(k=>k in v&&(v[k]===null||isFinite(v[k]))).map(k=>[k,v[k]===null?null:+v[k]]))]));
-const inputs=d=>{const{saves,diary,...x}=clone(d);return x};
+const inputs=d=>{const{saves,diary,plan,...x}=clone(d);return x};
 act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:d.rows.map(r=>find(r.id)).filter(Boolean).map(pick),res:last&&clone(last)});$('calcname').value='';say('Berechnung gespeichert.')});
 act('setsave',()=>{S.sets.unshift({id:uid(),name:$('setname').value.trim()||'Zutatenwerte '+stamp(),date:stamp(),mods:clone(S.mods),own:clone(S.own)});$('setname').value='';say('Zutatenwerte gespeichert.')});
 function loadCalc(o){
-  const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary});d.feed=mig(d.feed||{mode:'an'});let n=0;
+  const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary,plan:d.plan});d.feed=mig(d.feed||{mode:'an'});let n=0;
   for(const f of o.foods||[]){
     const b=raw(f.id);if(!b){const x=pick(f);if(x.feed)x.feed=mig(x.feed);S.own.push(x);continue}
     const c=pick(find(f.id)),diff=VK.some(k=>(c[k]??null)!==(f[k]??null));if(!diff)continue;n++;
     if(!BASE.has(f.id)){Object.assign(b,Object.fromEntries(VK.map(k=>[k,f[k]??null])));delete S.mods[f.id];continue}
     const m={};for(const k of VK)if((b[k]??null)!==(f[k]??null))m[k]=f[k]??null;if(Object.keys(m).length)S.mods[f.id]=m;else delete S.mods[f.id]}
   say(`„${o.name}“ geladen.${n?` Bei ${n} Zutaten gelten wieder die damals gespeicherten Werte.`:''} Das Alter wird mit dem heutigen Datum gerechnet.`)}
-function loadSet(o){const keep=S.own.filter(f=>!o.own.some(x=>x.id===f.id)&&S.dogs.some(d=>d.rows.some(r=>r.id===f.id)||Object.values(d.diary).some(t=>t.e.some(r=>r.id===f.id))));S.mods=clone(o.mods);S.own=[...clone(o.own),...keep];norm(S);say(`Zutatenwerte „${o.name}“ geladen. Sie ersetzen die bisherigen Änderungen.`)}
+function loadSet(o){const keep=S.own.filter(f=>!o.own.some(x=>x.id===f.id)&&S.dogs.some(d=>d.rows.some(r=>r.id===f.id)||Object.values(d.diary).some(t=>t.e.some(r=>r.id===f.id))||planSum(d.plan).has(f.id)));S.mods=clone(o.mods);S.own=[...clone(o.own),...keep];norm(S);say(`Zutatenwerte „${o.name}“ geladen. Sie ersetzen die bisherigen Änderungen.`)}
 const dated=n=>n+'_'+stamp().replace(' ','_').replace(':','');
 async function toFile(name,data){
   try{if(dl){await dl.save({filename:name,data});return true}
     // Als installierte App auf iPad und iPhone: Teilen-Menü mit „In Dateien sichern“
-    if(navigator.standalone&&navigator.canShare){const f=new File([data],name,{type:/\.csv$/.test(name)?'text/csv':'application/json'});
+    if(navigator.standalone&&navigator.canShare){const f=new File([data],name,{type:/\.csv$/.test(name)?'text/csv':/\.pdf$/.test(name)?'application/pdf':'application/json'});
       if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name!=='AbortError')throw e;return false}}}
     if(!window.claude){
-      const a=document.createElement('a'),type=/\.csv$/.test(name)?'text/csv;charset=utf-8':'application/json';
+      const a=document.createElement('a'),type=/\.csv$/.test(name)?'text/csv;charset=utf-8':/\.pdf$/.test(name)?'application/pdf':'application/json';
       // Firefox auf iPad und iPhone ignoriert a.download und nimmt den letzten Teil der Adresse als Dateinamen.
       // Deshalb steht der Name zusätzlich hinter #/. Der Link bleibt bewusst außerhalb der Seite, sonst fängt Firefox den Klick ab.
       const url=URL.createObjectURL(new Blob([data],{type})),U={ä:'ae',ö:'oe',ü:'ue',Ä:'Ae',Ö:'Oe',Ü:'Ue',ß:'ss'};
@@ -44,7 +44,9 @@ function csvAll(){
   const out=[['Futterrechner Gesamtdaten','Version 1',stamp(),prof().name]],sec=(n,h,rows)=>{out.push([],['['+n+']'],h,...rows)};
   sec('Hunde',['Hund-Nr','Geöffnet','Name','Geburtsdatum',...Object.values(DNUM),...Object.values(SELF)],S.dogs.map((d,i)=>[i+1,i===S.cur?'ja':'',d.name,d.birth,...Object.keys(DNUM).map(k=>num(d[k])),...Object.keys(SELF).map(k=>optT('d-'+k,d[k]))]));
   sec('Rationen',['Hund-Nr','Hund','Zutat-ID','Zutat','Gramm am Tag'],S.dogs.flatMap((d,i)=>d.rows.map(x=>[i+1,d.name,x.id,find(x.id)?.n,num(x.g)])));
-  sec('Tagebuch',['Hund-Nr','Hund','Datum','Mahlzeit','Zutat-ID','Zutat','Gramm','Notiz zum Tag'],S.dogs.flatMap((d,i)=>Object.keys(d.diary).sort().flatMap(k=>{const t=dayOf(d,k);return[...t.e.map(x=>[i+1,d.name,k,MEAL[x.m]||MEAL[1],x.id,find(x.id)?.n||x.n,num(x.g),'']),...(t.note?[[i+1,d.name,k,'','','',null,t.note]]:[])]})));
+  sec('Tagesplan',['Hund-Nr','Hund','Zeile','Bezeichnung','Zutat-ID','Zutat','Gramm','Notiz'],S.dogs.flatMap((d,i)=>{const h=[i+1,d.name],p=d.plan;return[...p.m.flatMap((r,k)=>r.z.length?r.z.map(z=>[...h,k+1,r.n,z.id,zName(z),num(z.g),'']):r.n?[[...h,k+1,r.n,'','',null,'']]:[]),...p.w.map(z=>[...h,'Woche','Wochenangabe',z.id,zName(z),num(z.g),'']),...(p.note?[[...h,'Notiz','','','',null,p.note]]:[])]}));
+  // Einträge aus dem früheren Tagebuch bleiben in der Sicherung erhalten
+  if(S.dogs.some(d=>Object.keys(d.diary).length))sec('Tagebuch',['Hund-Nr','Hund','Datum','Mahlzeit','Zutat-ID','Zutat','Gramm','Notiz zum Tag'],S.dogs.flatMap((d,i)=>Object.keys(d.diary).sort().flatMap(k=>{const t=dayOf(d,k);return[...t.e.map(x=>[i+1,d.name,k,MEAL[x.m]||MEAL[1],x.id,find(x.id)?.n||x.n,num(x.g),'']),...(t.note?[[i+1,d.name,k,'','','',null,t.note]]:[])]})));
   const fr=(id,nr,f,o)=>[id,nr,f.brand,f.name,katOf(f),FM[f.mode]||FM.an,num(f.en),f.enu==='kj'?'kJ':f.enu==='kcal'?'kcal':'',...COMP.flatMap(([k])=>[num(f[k]),f.u?.[k]||'%']),o&&Math.abs(o.nfe-Math.max(0,calcFeed(f).e.nfe))>1e-4?o.nfe:null,num(f.price),num(f.pack),f.note];
   sec('Futter',['Futter-ID','Im Formular von Hund-Nr','Marke','Name','Kategorie','Energieangabe','Energie je 100 g','Energie Einheit',...COMP.flatMap(([,l])=>[l,'Einheit '+l]),'Kohlenhydrate, g (leer = berechnet)','Preis, €','Packung, g','Inhaltsstoffe'],[...S.own.filter(o=>o.feed).map(o=>fr(o.id,null,o.feed,o)),...S.dogs.map((d,i)=>fr('',i+1,d.feed))]);
   const F=[...S.own.filter(o=>!o.feed),...FOODS];
@@ -53,7 +55,7 @@ function csvAll(){
   sec('Datensätze',['Name','Datum','Daten (nicht ändern)'],S.sets.map(o=>[o.name,o.date,...chunk(o)]));
   return'\ufeff'+out.map(x=>x.map(cell).join(';')).join('\r\n')+'\r\n';
 }
-const SECT=/^\[(Hunde|Rationen|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]$/;
+const SECT=/^\[(Hunde|Rationen|Tagesplan|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]$/;
 const dateOf=b=>{const m=b.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/),i=m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:b;return/^\d{4}-\d\d-\d\d$/.test(i)?i:''};
 function readAll(t){
   const hl=(t.match(/(?:^|\n)"?\[[^\]\n]+\]"?[;,\t]*\r?\n([^\n]*)/)||[])[1]||'',D=[';','\t',','].sort((a,b)=>hl.split(b).length-hl.split(a).length)[0];
@@ -74,7 +76,7 @@ function readAll(t){
       const nv=x.s(SELF.nrcf);if(nv){const p=[...$('d-nrcf').options].find(q=>low(q.textContent)===low(nv));if(p)o.nrcf=p.value}
       if(!x.s('Farbe'))o.farbe=was?.rasse===o.rasse?was.farbe:farbe0(o.rasse);
       if(x.s('Geöffnet')==='ja')S.cur=i;
-      if(!P.Rationen)o.rows=was?.rows||[];if(!P.Futter&&was)o.feed=was.feed;if(!P.Berechnungen&&was)o.saves=was.saves;if(!P.Tagebuch&&was)o.diary=was.diary;return o});
+      if(!P.Rationen)o.rows=was?.rows||[];if(!P.Futter&&was)o.feed=was.feed;if(!P.Berechnungen&&was)o.saves=was.saves;if(!P.Tagebuch&&was)o.diary=was.diary;if(!P.Tagesplan&&was)o.plan=was.plan;return o});
   }
   const dogAt=x=>{const i=x.n('Hund-Nr')??x.n('Im Formular von Hund-Nr');return P.map?S.dogs[P.map.get(i)]:S.dogs[(i||0)-1]};
   let nF=0,nN=0;
@@ -102,20 +104,23 @@ function readAll(t){
   }
   let lost=0;
   if(P.Rationen){if(!P.Hunde)S.dogs.forEach(d=>d.rows=[]);for(const x of rows('Rationen')){const d=dogAt(x),nm=low(x.s('Zutat')||'');let id=fixId(x.s('Zutat-ID'));if(!raw(id))id=[...S.own,...FOODS].find(f=>low(f.n)===nm)?.id;const g=x.n('Gramm am Tag');if(!d||!id){lost++;continue}if(!d.rows.some(r=>r.id===id))d.rows.push({id,g:g??0})}}
+  if(P.Tagesplan){S.dogs.forEach(d=>d.plan={m:[],w:[],note:''});for(const x of rows('Tagesplan')){const d=dogAt(x),k=low(x.s('Zeile')||'');if(!d){lost++;continue}const p=d.plan;if(k==='notiz'){p.note=(x.s('Notiz')||'').slice(0,2000);continue}
+    let id=fixId(x.s('Zutat-ID'));const nm=x.s('Zutat')||'';if(nm&&!raw(id))id=[...S.own,...FOODS].find(f=>low(f.n)===low(nm))?.id||id;const z=id?{id,g:x.n('Gramm')??'',n:nm.slice(0,140)}:null;
+    if(k==='woche'){if(z)p.w.push(z);continue}const i=pn(k)-1;if(!(i>=0&&i<200)){lost++;continue}while(p.m.length<=i)p.m.push({n:'',z:[]});p.m[i].n=(x.s('Bezeichnung')||'').slice(0,40);if(z)p.m[i].z.push(z)}}
   if(P.Tagebuch){if(!P.Hunde)S.dogs.forEach(d=>d.diary={});for(const x of rows('Tagebuch')){const d=dogAt(x),k=dateOf(x.s('Datum')||'');if(!d||!k){lost++;continue}const t=d.diary[k]??={e:[],note:''},no=x.s('Notiz zum Tag');if(no)t.note=no.slice(0,2000);let id=fixId(x.s('Zutat-ID'));const nm=x.s('Zutat')||'';if(!id&&!nm)continue;if(!raw(id))id=[...S.own,...FOODS].find(f=>low(f.n)===low(nm))?.id||id;if(!id){lost++;continue}t.e.push({id,n:nm.slice(0,140),g:x.n('Gramm')??0,m:Math.max(1,MEAL.indexOf(x.s('Mahlzeit')))})}}
   const js=(x,i)=>{try{return unchunk(x.r.slice(i))}catch{lost++;return null}};
   if(P.Berechnungen){if(!P.Hunde)S.dogs.forEach(d=>d.saves=[]);const i=P.Berechnungen.h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Berechnungen')){const o=js(x,i),d=dogAt(x);if(o?.dog&&d)d.saves.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),dog:o.dog,foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null})}}
   if(P['Datensätze']){S.sets=[];const i=P['Datensätze'].h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Datensätze')){const o=js(x,i);if(o)S.sets.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),mods:cleanMods(o.mods),own:(o.own||[]).map(pick)})}}
   norm(S);
   hinweis=`${lost?` ${lost} Einträge ließen sich nicht zuordnen.`:''}${err.length?` ${err.length} Felder waren nicht lesbar, zum Beispiel ${err.slice(0,3).join('; ')}.`:''}`.trim();
-  return`Geladen: ${[P.Hunde&&'Hunde: '+S.dogs.length,P.Futter&&'Futter: '+nF,P['Nährwerte']&&'geänderte oder eigene Zutaten: '+nN,...['Rationen','Tagebuch','Berechnungen','Datensätze'].filter(n=>P[n])].filter(Boolean).join(', ')}.${hinweis&&' '+hinweis} „Rückgängig“ stellt den vorherigen Stand wieder her.`;
+  return`Geladen: ${[P.Hunde&&'Hunde: '+S.dogs.length,P.Futter&&'Futter: '+nF,P['Nährwerte']&&'geänderte oder eigene Zutaten: '+nN,...['Rationen','Tagesplan','Tagebuch','Berechnungen','Datensätze'].filter(n=>P[n])].filter(Boolean).join(', ')}.${hinweis&&' '+hinweis} „Rückgängig“ stellt den vorherigen Stand wieder her.`;
 }
 $('csvall').addEventListener('click',async()=>{if(await toFile(dated('Futterrechner_Sicherung')+'.csv',csvAll())){prof().exp=stamp();saveP();expOut()}});
 const CSV=['Marke','Name',...MACRO.map(m=>m[1]+', %'),'kcal je 100 g',...MICRO.map(([k,l])=>l+', '+OLDU(k)),'Preis, €','Packung, g','Inhaltsstoffe'],CK=['brand','name',...MACRO.map(m=>m[0]),'en',...MICRO.map(m=>m[0]),'price','pack','note'];
 function csv(t,D=';'){const R=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&!c.trim()){q=true;c=''}else if(x===D||x==='\n'){R[R.length-1].push(c.trim());c='';if(x==='\n')R.push([])}else if(x!=='\r')c+=x}R[R.length-1].push(c.trim());return R}
 function importText(t){
   t=t.replace(/^\ufeff/,'').trim();if(!t)throw 0;
-  if(/(^|\n)"?\[(Hunde|Rationen|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]/.test(t))return readAll(t);
+  if(/(^|\n)"?\[(Hunde|Rationen|Tagesplan|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]/.test(t))return readAll(t);
   if(t[0]!=='{'){
     const[h,...R]=csv(t),ix=CSV.map(c=>h.findIndex(x=>hk(x)===hk(c)));if(ix[1]<0)throw 0;
     let n=0,bad=0;for(const r of R){if(!r[ix[1]])continue;const f={mode:'an'};CK.forEach((k,i)=>{const v=ix[i]<0?'':r[ix[i]]||'';if(['brand','name','note'].includes(k))f[k]=v.slice(0,k==='note'?4000:80);else if(v!==''&&isFinite(v.replace(',','.')))f[k]=+v.replace(',','.')});if(f.en)f.mode='kcal';const F=mig(f),{e}=calcFeed(F);if(!(e.kcal>0)||over(f,e)){bad++;continue}putOwn(F);n++}
@@ -126,7 +131,7 @@ function importText(t){
   if(j.typ==='berechnung'&&o.dog){const x={id:uid(),name:String(o.name||'Berechnung').slice(0,60),date:String(o.date||stamp()),dog:o.dog,foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null};let i=S.dogs.findIndex(d=>d.name===o.dog.name);if(i<0){S.dogs.push({...dog0(),name:String(o.dog.name||'Hund')});i=S.dogs.length-1}S.cur=i;dog().saves.unshift(x);loadCalc(x);return}
   throw 0}
 /* ---- Laden: überschreiben oder nur ergänzen ---- */
-const ARTEN={hund:['Hund','Hunde'],futter:['Futtermittel','Futtermittel'],zutat:['eigene Zutat','eigene Zutaten'],wert:['Lebensmittel mit eigenen Werten','Lebensmittel mit eigenen Werten'],ration:['Zutat in einer Ration','Zutaten in Rationen'],tag:['Tagebucheintrag','Tagebucheinträge'],calc:['Berechnung','Berechnungen'],set:['Stand der Zutatenwerte','Stände der Zutatenwerte']};
+const ARTEN={hund:['Hund','Hunde'],futter:['Futtermittel','Futtermittel'],zutat:['eigene Zutat','eigene Zutaten'],wert:['Lebensmittel mit eigenen Werten','Lebensmittel mit eigenen Werten'],ration:['Zutat in einer Ration','Zutaten in Rationen'],plan:['Eintrag im Tagesplan','Einträge im Tagesplan'],tag:['Tagebucheintrag','Tagebucheinträge'],calc:['Berechnung','Berechnungen'],set:['Stand der Zutatenwerte','Stände der Zutatenwerte']};
 const nah=(a,b)=>a===b||a!=null&&b!=null&&Math.abs(a-b)<=1e-6*Math.max(Math.abs(a),Math.abs(b)),leer=v=>v==null||String(v).trim()==='',text=v=>String(v??'').replace(/\r/g,'').trim();
 // Übernimmt nur nicht leere Angaben. Rückgabe: Hat sich etwas geändert?
 function mischFutter(a,b){let neu=false;
@@ -152,13 +157,17 @@ function ergaenze(A,B){
   const liste=(a,b,K,art)=>{for(const o of b){const i=a.findIndex(x=>x.name===o.name&&x.date===o.date);if(i<0){a.push(o);plus(neu,art)}else if(!gleich(a[i],o,K)){a[i]={...o,id:a[i].id};plus(anders,art)}}a.sort((p,q)=>String(q.date).localeCompare(String(p.date)))};
   const weg=new Set;
   for(const d of B.dogs){
-    for(const r of d.rows)r.id=id(r.id);for(const t of Object.values(d.diary))for(const e of t.e||[])e.id=id(e.id);d.saves=d.saves.map(rechnung);
+    for(const r of d.rows)r.id=id(r.id);for(const z of[...d.plan.m.flatMap(r=>r.z),...d.plan.w])z.id=id(z.id);for(const t of Object.values(d.diary))for(const e of t.e||[])e.id=id(e.id);d.saves=d.saves.map(rechnung);
     const da=Z.dogs.find(x=>!weg.has(x)&&tief(x.name)===tief(d.name));if(!da){weg.add(d);Z.dogs.push(d);plus(neu,'hund');continue}weg.add(da);let x=false;
     for(const k of DF)if(k!=='name'&&!leer(d[k])&&text(da[k])!==text(d[k])){da[k]=d[k];x=true}
     // Das Formular ist nur Arbeitsfläche: bei gleichem Futter abgleichen, ein leeres füllen
     if(blank(da.feed)&&!blank(d.feed)&&leer(da.feed.name)){da.feed=d.feed;x=true}else if(tief(full1(da.feed))===tief(full1(d.feed))&&mischFutter(da.feed,d.feed))x=true;
     if(x)plus(anders,'hund');
     for(const r of d.rows){const a=da.rows.find(q=>q.id===r.id);if(!a){da.rows.push(r);plus(neu,'ration')}else if(!nah(+a.g||0,+r.g||0)){a.g=r.g;plus(anders,'ration')}}
+    // Tagesplan: Mahlzeiten mit gleichem Namen werden je Zutat abgeglichen
+    {const p=da.plan,q=d.plan,mix=(A,B)=>{for(const z of B){const a=A.find(x=>x.id===z.id);if(!a){A.push(z);plus(neu,'plan')}else if(num(z.g)!=null&&!nah(num(a.g),num(z.g))){a.g=z.g;plus(anders,'plan')}}},alt=p.m.map((r,i)=>[tief(mName(r,i)),r]);
+      q.m.forEach((r,i)=>{if(!r.z.length)return;const k=alt.findIndex(x=>x[0]===tief(mName(r,i)));if(k>=0)return mix(alt.splice(k,1)[0][1].z,r.z);const ziel={n:mName(r,i),z:[]};planPutz(p);p.m.splice(-1,0,ziel);mix(ziel.z,r.z)});
+      mix(p.w,q.w);if(!leer(q.note)&&text(p.note)!==text(q.note)){plus(leer(p.note)?neu:anders,'plan');p.note=q.note}planPutz(p)}
     for(const[k,t]of Object.entries(d.diary)){const a=da.diary[k]??={e:[],note:''},frei=[...a.e];const nimm=f=>{const i=frei.findIndex(f);return i<0?null:frei.splice(i,1)[0]};
       const rest=(t.e||[]).filter(e=>!nimm(q=>q.id===e.id&&+q.m===+e.m&&nah(+q.g||0,+e.g||0)));
       for(const e of rest){const q=nimm(q=>q.id===e.id&&+q.m===+e.m);if(q){q.g=e.g;plus(anders,'tag')}else{a.e.push(e);plus(neu,'tag')}}a.e.sort((p,q)=>p.m-q.m);
@@ -168,7 +177,7 @@ function ergaenze(A,B){
   return{Z,neu,anders}}
 const zaehle=o=>Object.keys(ARTEN).filter(k=>o[k]).map(k=>`${nf(o[k])} ${ARTEN[k][o[k]===1?0:1]}`);
 let hinweis='';
-const istGanz=t=>/(^|\n)"?\[(Hunde|Rationen|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]/.test(t)||/"typ"\s*:\s*"alles"/.test(t);
+const istGanz=t=>/(^|\n)"?\[(Hunde|Rationen|Tagesplan|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]/.test(t)||/"typ"\s*:\s*"alles"/.test(t);
 function importFrage(t){
   const alt=S;let N,m;hinweis='';S=clone(S);
   try{m=importText(t);N=S}catch(e){if(e)console.error(e);N=null}

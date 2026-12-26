@@ -25,6 +25,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `index.html`: Oberfläche
 - `rechenkern.js`: Formeln und Bedarfswerte
 - `app.js`: Bedienung
+- `druck.js`: Tagesplan als PDF
 - `speichern.js`: Speichern, CSV, Start
 - `usda-daten.js`: 42 Zutaten aus USDA SR28
 - `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
