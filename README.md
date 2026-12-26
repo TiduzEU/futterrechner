@@ -1,6 +1,6 @@
 # Futterrechner für Hunde
 
-Web-App (PWA) für iPad, iPhone, Mac und andere Geräte. Kein Konto, kein Server, keine Datenübertragung: Hunde, Futter und Rationen liegen im Browser des jeweiligen Nutzers und lassen sich als CSV sichern und laden.
+Web-App (PWA) für iPad, iPhone, Mac und andere Geräte. Kein Konto, kein Tracking. Deine Eingaben bleiben im Browser und werden nicht übertragen. Beim Aufruf verarbeitet GitHub Verbindungsdaten, siehe Datenschutzerklärung. Hunde, Futter und Rationen liegen im Browser des jeweiligen Nutzers und lassen sich als CSV sichern und laden.
 
 ## Auf GitHub Pages veröffentlichen
 
