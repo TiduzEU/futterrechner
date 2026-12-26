@@ -68,12 +68,15 @@ async function oldOut(){let K=[];try{K=(await DB.keys()).filter(x=>x.startsWith(
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});addEventListener('pagehide',()=>keep());
 const mark=()=>{if(!$('msgundo').hidden)say('');past.push(JSON.stringify(S));if(past.length>25)past.shift();$('undo').disabled=false};
 // Meldung oben unter den Reitern, bleibt beim Scrollen sichtbar. zurueck: Knopf „Rückgängig“ mit anbieten
-const say=(t,zurueck=/„Rückgängig“/.test(t))=>{$('msg').textContent=t;$('msgbox').classList.toggle('an',!!t);$('msgundo').hidden=!zurueck||!past.length};
+const say=(t,zurueck=/„Rückgängig“/.test(t))=>{$('msg').textContent=t;$('msgbox').className=t?'an':'';$('msgundo').hidden=!zurueck||!past.length};
 const fokus=e=>e?.focus({preventScroll:true});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 /* ---- Futtermittel ---- */
 function calcFeed(f){const m=Object.fromEntries(MACRO.map(([k])=>[k,mac(f,k)])),e=feedEnergy(m);if(f.mode==='an'&&!(m.prot||m.fat||m.fib||m.ash))e.kcal=0;if(f.mode!=='an')e.kcal=(+f.en||0)/(f.mode==='kj'?KJ:1);return{m,e}}
 function feedFood(f,id){const{m,e}=calcFeed(f),o={id:id||uid(),n:full1(f).slice(0,140),g:katOf(f),s:'eigene Angabe',kcal:e.kcal,nfe:Math.max(0,e.nfe),...m,feed:wet(clone(f))};for(const[k]of MICRO)o[k]=amt(f,k);o.ret=o.a;return o}
+// Gleicher Inhalt? „25“ und 25 zählen als gleich, leere Felder auch. feedAlt: gespeicherter Satz mit gleicher Marke und gleichem Namen
+const feedText=f=>{f=wet(clone(f));return JSON.stringify([katOf(f).toLowerCase(),f.mode||'an',...FF.filter(k=>k!=='cat'&&(k!=='en'||f.mode!=='an')).map(k=>{const t=String(f[k]??'').trim();return t!==''&&isFinite(t)?+t:t}),...COMP.map(([k])=>String(f[k]??'')===''?'':f.u?.[k]||'%')])};
+const feedAlt=f=>S.own.find(o=>o.feed&&full1(o.feed)===full1(f));
 function putOwn(f){f.cat=katFix(f.cat);const i=S.own.findIndex(o=>o.feed&&full1(o.feed)===full1(f)),o=feedFood(f,i<0?0:S.own[i].id);if(i<0)S.own.push(o);else{S.own[i]=o;delete S.mods[o.id]}return o}
 const over=(f,e)=>e.nfe<(f.mode==='an'?0:-10);
 function warnFeed(f){const w=[];
@@ -118,7 +121,8 @@ futtermittel(d){
   if(!need)t+='Für die Tagesmenge fehlen Geburtsdatum oder Gewicht im Reiter „Hund“.';
   $('feedinfo').textContent=t;
   $('feednote').textContent=over(f,e)?'Die Bestandteile ergeben mehr als 100 %. Bitte die Angaben prüfen, so ist das Ergebnis unbrauchbar.':warnFeed(f);
-  $('feedadd').disabled=$('feedsave').disabled=!okf||over(f,e)},
+  const alt=feedAlt(f),gleich=!!alt&&feedText(alt.feed)===feedText(f),B=$('feedsave');
+  $('feedadd').disabled=!okf||over(f,e);B.disabled=$('feedadd').disabled||gleich;B.classList.toggle('da',gleich);B.textContent=gleich?'✓ Gespeichert':alt?'Änderungen speichern':'Futtermittel speichern'},
 ration(d){
   const w=d.rows.map(r=>find(r.id)).filter(Boolean).map(f=>bad(f)&&`${f.n}: ${bad(f)}.`).filter(Boolean),t=sum.t;$('warn').textContent=w.join(' ');$('warn').hidden=!w.length;
   d.rows.forEach((r,i)=>{const c=$('rk'+i),f=find(r.id);if(c&&f)c.textContent=nf(foodKcal(f)*(+r.g||0)/100)+' kcal'});
@@ -240,7 +244,7 @@ act('scale',()=>{const k=sumRecipe(dog().rows,find).t.kcal;if(k&&need)dog().rows
 $('undo').addEventListener('click',()=>{$('fmsg').textContent='';if(past.length){S=JSON.parse(past.pop());all();say('Rückgängig gemacht.')}});
 $('msgundo').addEventListener('click',()=>{$('undo').click();fokus($('msgzu'))});$('msgzu').addEventListener('click',()=>say(''));
 act('feedadd',()=>{const o=putOwn(dog().feed);if(!dog().rows.some(r=>r.id===o.id))dog().rows.push({id:o.id,g:100});$('addmsg').textContent=o.n+' steht in der Ration.'});
-act('feedsave',()=>{$('fmsg').textContent=`„${putOwn(dog().feed).n}“ gespeichert.`});
+$('feedsave').addEventListener('click',()=>{mark();const t=`✓ „${putOwn(dog().feed).n}“ gespeichert.`;$('fmsg').textContent='';all();say(t);$('msgbox').classList.add('gut');fokus($('feedadd'));setTimeout(()=>{if($('msg').textContent===t)say('')},6000)});
 /* ---- Pfeiltasten: vom Suchfeld in die Trefferliste und zurück ---- */
 function pfeile(I,B,enter){const i=$(I),b=$(B),L=()=>[...b.querySelectorAll('button')];
   i.addEventListener('keydown',e=>{if((e.key==='ArrowDown'||enter&&e.key==='Enter')&&!b.hidden&&L()[0]){e.preventDefault();L()[0].focus()}});
