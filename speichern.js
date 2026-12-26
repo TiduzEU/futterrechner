@@ -2,7 +2,7 @@
 const pick=f=>{const o={id:String(f.id),n:String(f.n||'Zutat').slice(0,120),g:String(f.g||'').slice(0,60),s:String(f.q||f.s||'').slice(0,40)};for(const k of VK)if(f[k]!=null&&isFinite(f[k]))o[k]=+f[k];if(f.feed&&typeof f.feed==='object')o.feed=clone(f.feed);return o};
 const cleanMods=m=>Object.fromEntries(Object.entries(m||{}).filter(([i,v])=>v&&typeof v==='object').map(([i,v])=>[i,Object.fromEntries(VK.filter(k=>k in v&&(v[k]===null||isFinite(v[k]))).map(k=>[k,v[k]===null?null:+v[k]]))]));
 const inputs=d=>{const{saves,diary,plan,...x}=clone(d);return x};
-act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:[...new Set([...d.rows.map(r=>r.id),...planSum(d.plan).keys()])].map(find).filter(Boolean).map(pick),res:ergebnis(),...(planDa(d.plan)?{plan:clone(d.plan)}:{})});$('calcname').value='';say('Berechnung gespeichert.')});
+act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Ration '+stamp(),date:stamp(),dog:inputs(d),foods:[...new Set([...d.rows.map(r=>r.id),...planSum(d.plan).keys()])].map(find).filter(Boolean).map(pick),res:ergebnis(),...(planDa(d.plan)?{plan:clone(d.plan)}:{})});$('calcname').value='';say('Ration gespeichert.',true)});
 act('setsave',()=>{S.sets.unshift({id:uid(),name:$('setname').value.trim()||'Zutatenwerte '+stamp(),date:stamp(),mods:clone(S.mods),own:clone(S.own)});$('setname').value='';say('Zutatenwerte gespeichert.')});
 function loadCalc(o){
   const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary,plan:o.plan?planFix(clone(o.plan)):d.plan});d.feed=mig(d.feed||{mode:'an'});let n=0;
@@ -117,7 +117,7 @@ function readAll(t){
   if(P['Datensätze']){S.sets=[];const i=P['Datensätze'].h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Datensätze')){const o=js(x,i);if(o)S.sets.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),mods:cleanMods(o.mods),own:(o.own||[]).map(pick)})}}
   norm(S);
   hinweis=`${lost?` ${lost} Einträge ließen sich nicht zuordnen.`:''}${err.length?` ${err.length} Felder waren nicht lesbar, zum Beispiel ${err.slice(0,3).join('; ')}.`:''}`.trim();
-  return`Geladen: ${[P.Hunde&&'Hunde: '+S.dogs.length,P.Futter&&'Futter: '+nF,P['Nährwerte']&&'geänderte oder eigene Zutaten: '+nN,...['Rationen','Tagesplan','Tagebuch','Berechnungen','Datensätze'].filter(n=>P[n])].filter(Boolean).join(', ')}.${hinweis&&' '+hinweis} „Rückgängig“ stellt den vorherigen Stand wieder her.`;
+  return`Geladen: ${[P.Hunde&&'Hunde: '+S.dogs.length,P.Futter&&'Futter: '+nF,P['Nährwerte']&&'geänderte oder eigene Zutaten: '+nN,...['Rationen','Tagesplan','Tagebuch','Berechnungen','Datensätze'].filter(n=>P[n]).map(n=>n==='Berechnungen'?'gespeicherte Rationen':n)].filter(Boolean).join(', ')}.${hinweis&&' '+hinweis} „Rückgängig“ stellt den vorherigen Stand wieder her.`;
 }
 $('csvall').addEventListener('click',async()=>{if(await toFile(dated('Futterrechner_Sicherung')+'.csv',csvAll())){prof().exp=stamp();saveP();expOut()}});
 const CSV=['Marke','Name',...MACRO.map(m=>m[1]+', %'),'kcal je 100 g',...MICRO.map(([k,l])=>l+', '+OLDU(k)),'Preis, €','Packung, g','Inhaltsstoffe'],CK=['brand','name',...MACRO.map(m=>m[0]),'en',...MICRO.map(m=>m[0]),'price','pack','note'];
@@ -135,7 +135,7 @@ function importText(t){
   if(j.typ==='berechnung'&&o.dog){const x={id:uid(),name:String(o.name||'Berechnung').slice(0,60),date:String(o.date||stamp()),dog:o.dog,foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null};let i=S.dogs.findIndex(d=>d.name===o.dog.name);if(i<0){S.dogs.push({...dog0(),name:String(o.dog.name||'Hund')});i=S.dogs.length-1}S.cur=i;dog().saves.unshift(x);loadCalc(x);return}
   throw 0}
 /* ---- Laden: überschreiben oder nur ergänzen ---- */
-const ARTEN={hund:['Hund','Hunde'],futter:['Futtermittel','Futtermittel'],zutat:['eigene Zutat','eigene Zutaten'],wert:['Lebensmittel mit eigenen Werten','Lebensmittel mit eigenen Werten'],ration:['Zutat in einer Ration','Zutaten in Rationen'],plan:['Eintrag im Tagesplan','Einträge im Tagesplan'],tag:['Tagebucheintrag','Tagebucheinträge'],calc:['Berechnung','Berechnungen'],set:['Stand der Zutatenwerte','Stände der Zutatenwerte']};
+const ARTEN={hund:['Hund','Hunde'],futter:['Futtermittel','Futtermittel'],zutat:['eigene Zutat','eigene Zutaten'],wert:['Lebensmittel mit eigenen Werten','Lebensmittel mit eigenen Werten'],ration:['Zutat in einer Ration','Zutaten in Rationen'],plan:['Eintrag im Tagesplan','Einträge im Tagesplan'],tag:['Tagebucheintrag','Tagebucheinträge'],calc:['gespeicherte Ration','gespeicherte Rationen'],set:['Stand der Zutatenwerte','Stände der Zutatenwerte']};
 const nah=(a,b)=>a===b||a!=null&&b!=null&&Math.abs(a-b)<=1e-6*Math.max(Math.abs(a),Math.abs(b)),leer=v=>v==null||String(v).trim()==='',text=v=>String(v??'').replace(/\r/g,'').trim();
 // Übernimmt nur nicht leere Angaben. Rückgabe: Hat sich etwas geändert?
 function mischFutter(a,b){let neu=false;

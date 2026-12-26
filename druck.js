@@ -16,14 +16,13 @@ function planRows(){
   const d=dog(),p=d.plan,R=planR(),wahl=(k,z)=>`<select data-pz="${k}" aria-label="Zutat hinzufügen: ${k==='w'?'Wochenangabe':esc(mName(p.m[k],k))}"${R.some(r=>!z.some(x=>x.id===r.id))?'':' disabled'}>${planOpt(k,z)}</select>`;
   const zellen=(k,z)=>z.map((x,i)=>`<div class="pz"><span>${esc(zName(x))}${k==='w'?`<small id="pw${i}"></small>`:''}</span><span class="g"><input id="pg${k}-${i}" data-pg="${k}" data-i="${i}" type="number" min="0" step="any" inputmode="decimal" value="${esc(x.g)}" aria-label="Gramm ${k==='w'?'je Woche ':''}${esc(zName(x))}">g</span><button class="alt x" data-px="${k}" data-i="${i}" aria-label="${esc(zName(x))} entfernen">${ic('x')}</button></div>`).join('')+wahl(k,z);
   $('ptab').innerHTML=`<div class="pr ph"><b>Mahlzeit</b><b>Zutaten und Mengen</b></div>${p.m.map((r,i)=>`<div class="pr"><div><input id="pn${i}" data-pn="${i}" maxlength="40" value="${esc(mName(r,i))}" aria-label="Name der Mahlzeit ${i+1}"></div><div>${zellen(i,r.z)}</div></div>`).join('')}<div class="pr pw"><div><b>Wochenangabe</b><small>Menge für 7 Tage</small></div><div>${zellen('w',p.w)}</div></div>`;
-  $('prat').innerHTML=R.length?R.map(r=>`<div><span>${esc(zName(r))}</span><b>${nf(+r.g||0,1)} g</b></div>`).join('')+`<div class="sum"><span>Summe</span><b>${nf(R.reduce((a,r)=>a+(+r.g||0),0),1)} g</b></div>`:'<p class="sub">Lege im Reiter „Ration“ zuerst Zutaten an.</p>';
   $('pnote').value=p.note;planOut()}
 function planOut(){
   const d=dog(),p=d.plan,s=planSum(p),R=d.rows.filter(r=>find(r.id));p.w.forEach((x,i)=>{const c=$('pw'+i);if(c)c.textContent=`= ${nf((+x.g||0)/7,1)} g am Tag`});
-  const soll=new Map(R.map(r=>[r.id,+r.g||0])),ids=[...soll.keys(),...[...s.keys()].filter(i=>!soll.has(i))],nm=i=>find(i)?.n||[...p.m.flatMap(r=>r.z),...p.w].find(z=>z.id===i)?.n||'Unbekannt';let offen=0;
-  const Z=ids.map(i=>{const a=s.get(i)||0,b=soll.get(i),x=b==null?null:a-b,ok=x!=null&&Math.abs(x)<.06;if(!ok)offen++;return{k:ok?'ok':x==null||x>0?'over':'low',z:[esc(nm(i)),nf(a,1)+' g',b==null?'–':nf(b,1)+' g',`<b>${ok?'vollständig':x==null?'nicht in der Ration':x<0?`fehlen ${nf(-x,1)} g`:`${nf(x,1)} g zu viel`}</b>`]}});
-  const A=[...s.values()].reduce((a,b)=>a+b,0),B=[...soll.values()].reduce((a,b)=>a+b,0);
-  $('psum').innerHTML=ids.length?tafel('Summe je Zutat',['Zutat','Plan','Ration','Prüfung'],[...Z,{k:'fett',z:['Summe',nf(A,1)+' g',nf(B,1)+' g',offen?offen+' offen':'alles verteilt']}]).replace(/(\d) g/g,'$1\u00a0g'):'<p class="sub">Noch nichts eingetragen.</p>';
+  const soll=new Map(R.map(r=>[r.id,+r.g||0])),ids=[...soll.keys(),...[...s.keys()].filter(i=>!soll.has(i))],nm=i=>find(i)?.n||[...p.m.flatMap(r=>r.z),...p.w].find(z=>z.id===i)?.n||'Unbekannt',g=v=>nf(v,1)+'\u00a0g';let rest=0;
+  // Offenes ist kein Fehler und bleibt neutral. Nur zu viel Verteiltes ist eine Warnung
+  $('prat').innerHTML=ids.length?ids.map(i=>{const a=s.get(i)||0,b=soll.get(i),x=b==null?null:b-a,ok=x!=null&&Math.abs(x)<.06;if(!ok&&x>0)rest+=x;
+    return`<div class="${ok?'ok':x==null||x<0?'warn':''}"><span>${esc(nm(i))}<small>${b==null?g(a):`${g(a)} von ${g(b)}`}</small></span><b>${ok?'verteilt':x==null?'nicht in der Ration':x>0?g(x)+' offen':g(-x)+' zu viel'}</b></div>`}).join('')+`<div class="sum"><span>Insgesamt offen</span><b>${g(rest)}</b></div>`:'<p class="sub">Lege im Reiter „Ration“ zuerst Zutaten an.</p>';druckOut();
   $('preset').disabled=!planDa(p)&&!p.m.some(r=>r.n)}
 $('ptab').addEventListener('focusin',e=>{if(e.target.dataset.pn!=null)e.target.select()});
 $('ptab').addEventListener('input',e=>{const p=dog().plan,t=e.target;
@@ -38,11 +37,12 @@ $('ptab').addEventListener('click',e=>{const k=e.target.dataset.px;if(k==null)re
 $('pnote').addEventListener('input',e=>{dog().plan.note=e.target.value;$('preset').disabled=false;save()});
 $('preset').addEventListener('click',()=>frage('Tagesplan zurücksetzen?',`Alle Mahlzeiten, die Wochenangabe und die Notizen von ${dog().name||'diesem Hund'} werden gelöscht. Die Ration bleibt erhalten.`,'Tagesplan löschen',()=>{dog().plan=planFix();all();say('Tagesplan gelöscht.',true)}));
 /* ---- Reiter ---- */
-const TABS=['hund','futtermittel','ration','tagesplan','daten'];
-function tab(k,focus){k={fertigfutter:'futtermittel',tagebuch:'tagesplan'}[k]||k;if(!TABS.includes(k))k='hund';aktiv=k;for(const t of TABS){$(t).hidden=t!==k;const b=$('t-'+t);b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1}if(focus)$('t-'+k).focus();$('t-'+k).scrollIntoView({block:'nearest',inline:'nearest'});if(S){if(k==='tagesplan')planRows();else ZEIG[k](dog())}}
+const TABS=['hund','ration','tagesplan','mehr'],MEHR=['futtermittel','daten','ansicht','rechnen','grenzen','quellen'];
+// Adressen wie #futtermittel oder #daten führen in den Reiter „Mehr“ an die passende Stelle
+function tab(k,focus){k={fertigfutter:'futtermittel',tagebuch:'tagesplan'}[k]||k;const z=MEHR.includes(k)?$(k):null;if(z)k='mehr';if(!TABS.includes(k))k='hund';aktiv=k;for(const t of TABS){$(t).hidden=t!==k;const b=$('t-'+t);b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1}if(focus)$('t-'+k).focus();$('t-'+k).scrollIntoView({block:'nearest',inline:'nearest'});if(S){if(k==='tagesplan')planRows();else ZEIG[k](dog())}if(z){if('open'in z)z.open=true;z.scrollIntoView({block:'start'})}return z}
 document.querySelector('.tabs').addEventListener('click',e=>{const k=e.target.dataset.tab;if(k&&location.hash.slice(1)!==k)location.hash=k;else if(k)tab(k)});
 document.querySelector('.tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(aktiv),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:-1}[e.key];if(n==null)return;e.preventDefault();const k=TABS[(n+TABS.length)%TABS.length];location.hash=k;tab(k,true)});
-addEventListener('hashchange',()=>{say('');tab(location.hash.slice(1));const n=document.querySelector('.tabs');if(scrollY>n.offsetTop)scrollTo(0,n.offsetTop)});tab(location.hash.slice(1));
+addEventListener('hashchange',()=>{say('');if(tab(location.hash.slice(1)))return;const n=document.querySelector('.tabs');if(scrollY>n.offsetTop)scrollTo(0,n.offsetTop)});tab(location.hash.slice(1));
 /* ---- 3D-Hund ---- */
 let v3=null,v3x=false;
 /* Schulterhöhe als Anteil der Endhöhe, Stützstellen [Alter in Tagen, Anteil], dazwischen linear.
@@ -100,6 +100,6 @@ function planPdf(D){
 // Zutaten ohne Menge oder mit 0 g stehen nicht im PDF
 const druckbar=d=>{const z=L=>L.filter(x=>+x.g>=.05);return{...d,plan:{...d.plan,m:d.plan.m.map(r=>({...r,z:z(r.z)})),w:z(d.plan.w)}}},druckDa=d=>planDa(druckbar(d).plan);
 const mitPlan=()=>S.dogs.filter(druckDa).sort((a,b)=>abc(a.name||'',b.name||''));
-function druckOut(){const d=dog(),n=mitPlan().length;$('pdf1').textContent=`PDF für ${d.name||'diesen Hund'}`;$('pdf1').disabled=!druckDa(d);$('pdfall').textContent=`PDF für alle Hunde (${n})`;$('pdfall').disabled=!n;$('pdfinfo').textContent=!n?'Lege zuerst im Reiter „Tagesplan“ einen Plan mit Mengen an.':druckDa(d)?'':`Für ${d.name||'diesen Hund'} gibt es noch keinen Tagesplan.`}
+function druckOut(){const d=dog(),n=mitPlan().length;$('pdf1').textContent=`PDF für ${d.name||'diesen Hund'}`;$('pdf1').disabled=!druckDa(d);$('pdfall').textContent=`PDF für alle Hunde (${n})`;$('pdfall').disabled=!n;$('pdfinfo').textContent=!n?'Trage zuerst oben Zutaten mit Mengen ein.':druckDa(d)?'':`Für ${d.name||'diesen Hund'} gibt es noch keinen Tagesplan.`}
 const drucke=async(D,n)=>{if(D.length&&await toFile(`Futterplan_${n.replace(/[^\p{L}\d]+/gu,'_')}_${stamp().slice(0,10)}.pdf`,planPdf(D.map(druckbar))))say('')};
 $('pdf1').addEventListener('click',()=>drucke([dog()],dog().name||'Hund'));$('pdfall').addEventListener('click',()=>drucke(mitPlan(),'alle_Hunde'));
