@@ -1,0 +1,21 @@
+:root{color-scheme:light;--bg:#f7f4ed;--card:#fdfcf8;--ink:#292e2b;--sub:#56635b;--h:#203c34;--line:#ddd9cc;--gold:#b69a65;--soft:#efece1}
+@supports(color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#f7f4ed,#121b17);--card:light-dark(#fdfcf8,#1a2621);--ink:light-dark(#292e2b,#e9e6dc);--sub:light-dark(#56635b,#adbab0);--h:light-dark(#203c34,#f3f0e6);--line:light-dark(#ddd9cc,#35463e);--gold:light-dark(#b69a65,#c9ae7b);--soft:light-dark(#efece1,#24332c)}
+:root[data-stil=classic]{--bg:light-dark(#fff,#1d1611);--card:light-dark(#fff,#1d1611);--ink:light-dark(#2a1a10,#f8ecdc);--sub:light-dark(#6d5747,#c4ae9b);--h:light-dark(#2a1a10,#f8ecdc);--line:light-dark(#dccdbd,#4a3a2e);--gold:light-dark(#b92f1c,#f0785f);--soft:light-dark(#fbf1e0,#2a2019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-garamond.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;padding:12px max(4vw,12px) 32px;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+header,main,footer{max-width:780px;margin:auto}
+main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,44px)}
+h1,h2{color:var(--h);line-height:1.15;overflow-wrap:break-word}
+h1{font:600 clamp(32px,8vw,46px)/1.1 "Cormorant Garamond","Iowan Old Style",Palatino,Georgia,serif;margin:0 0 20px}
+h2{font-size:18px;font-weight:650;margin:30px 0 8px}
+p,ul{margin:0 0 12px}ul{padding-left:22px}li{margin:4px 0}address{font-style:normal;margin:0 0 12px}
+a{color:var(--h);text-underline-offset:3px;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:0 24px}nav a{display:inline-flex;align-items:center;min-height:46px;font-weight:600}
+.wichtig{background:var(--soft);border-left:2px solid var(--gold);padding:14px 18px;border-radius:0 10px 10px 0}
+.stand{color:var(--sub);font-size:14px;margin:30px 0 0}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
+:root[data-stil=classic] body,:root[data-stil=classic] h1{font-family:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+:root[data-stil=classic] h1{font-weight:800;letter-spacing:-.02em}:root[data-stil=classic] main{border:0;padding-inline:0}

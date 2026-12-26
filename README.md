@@ -30,6 +30,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `usda-daten.js`: 42 Zutaten aus USDA SR28
 - `pudel-logo-hell.svg`, `pudel-logo-dunkel.svg`: Logo für helle und dunkle Flächen
 - `IMG-20261226-WA0003.jpg`, `IMG-20261226-WA0004.jpg`: Favicon hell und dunkel
+- `impressum.html`, `datenschutz.html`, `recht.css`: Rechtliches. Bei Änderungen an Speicherung, Hosting oder Kontakt die Datenschutzerklärung anpassen
 - `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
 - `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Pudel und ihre Anzeige
 - `hund3d-andere.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde, als Formeln
@@ -46,7 +47,3 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - Bedarfswerte: FEDIAF Nutritional Guidelines 2024, NRC 2006.
 
 Die Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Kein Angebot von dr.ueke.de.
-
-## Vor der Veröffentlichung ergänzen
-
-- Impressum und Datenschutzhinweis, falls für dich erforderlich. GitHub speichert beim Aufruf die IP-Adressen der Besucher.
