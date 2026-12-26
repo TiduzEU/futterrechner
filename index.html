@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Futterrechner für Hunde</title>
 <meta name="description" content="Futterrechner für Hunde: Energiebedarf, Futtermittel und eigene Rationen. Alle Daten bleiben auf dem Gerät.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png" sizes="192x192"><link id="fav" rel="icon" type="image/svg+xml" sizes="any" href="favicon-original-hell.svg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link id="fav" rel="icon" type="image/jpeg" sizes="512x512" href="IMG-20261226-WA0003.jpg">
 <meta name="theme-color" content="#203c34"><meta name="format-detection" content="telephone=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Futterrechner">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css-premium">
@@ -42,15 +42,14 @@ b{font-weight:650}
 .head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:32px}.head:first-child{margin-top:0}.head h2,.head h3{margin:0}.head+p{margin-top:12px}
 footer.band{padding-block:4px 32px}
 /* ---- Kopf und Reiter ---- */
-header.band{padding-block:clamp(14px,2.4vw,28px) 10px}header h1{font-size:clamp(22px,6.4vw,28px);margin:0;align-self:center}
-.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
-#design{flex:none;width:46px;padding:0;display:grid;place-items:center}#stil{flex:none;width:auto;margin:0;padding-right:6px}.kopf h1{flex:1;text-wrap:balance}
-.pick{display:flex;gap:10px;align-items:end;max-width:460px}.pick label{flex:1}
-.tabs{position:sticky;top:0;z-index:5;overflow-x:auto;scrollbar-width:none;padding:0 max(4vw - 14px,2px)}.tabs>div{display:flex;max-width:1188px;margin:auto}
+header.band{padding-block:clamp(14px,2vw,22px)}header h1{font-size:clamp(28px,8.6vw,36px);margin:0}
+
+.pick{display:flex;gap:10px;align-items:end}.pick label{flex:1}
+.tabs{position:sticky;top:0;z-index:5;overflow-x:auto;scrollbar-width:none;padding:0 max(4vw - 14px,2px);background:var(--bg);border-bottom:1px solid var(--line)}.tabs>div{display:flex;max-width:1188px;margin:auto}
 .tabs button{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 16px;background:none;color:var(--sub);border-radius:0;font-weight:550;border-bottom:2px solid transparent}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.tabs button[aria-selected=true]{color:var(--h);border-color:var(--h)}
 @media(max-width:620px){.tabs>div{justify-content:space-between}.tabs button{flex:1 0 auto;flex-direction:column;justify-content:center;gap:4px;padding:8px 5px 7px;font-size:12.5px;line-height:1.2}}
-@media(min-width:620px){header h1{font-size:clamp(32px,4vw,44px)}}
+@media(min-width:620px){header h1{font-size:clamp(38px,4.6vw,52px)}}
 /* ---- Formular ---- */
 label,.lb{display:block;font-size:13.5px;font-weight:550;color:var(--sub)}
 input,select,textarea,#prod{display:block;width:100%;min-height:46px;margin-top:5px;padding:9px 12px;font:inherit;font-size:16px;font-weight:450;color:var(--ink);background:var(--feld);border:1px solid var(--edge);border-radius:9px}
@@ -115,10 +114,11 @@ dialog{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:
 @media(hover:hover){button:not(:disabled):hover,.fl:hover{opacity:.86}.hits button:hover{background:var(--soft)}.tabs button:hover{opacity:1;color:var(--ink)}}
 @media(max-width:480px){.n .s{grid-template-columns:minmax(0,108px) minmax(0,1fr) 88px;gap:9px;font-size:14px}.n em{font-size:13px}.row{grid-template-columns:minmax(0,1fr) 84px 58px 36px;gap:7px}.row input{padding-inline:8px}.row>span:nth-child(3){display:none}.tab .in:not(.frei),.karte{padding:20px 16px}.pr>*{padding:9px 7px}.pr>div:first-child input{padding:8px 6px}.pw b{font-size:13.5px;letter-spacing:-.02em}#psum td,#psum th{padding:7px 3px}.id3{gap:14px}.id3 .btns button{padding-inline:12px}.pie{gap:14px}.pie svg{width:104px}}
 @media(forced-colors:active){.bar,.mt,.mt *,.bar i,.hb u,.ct u,.lg i,.pl i,.ring svg,.pie svg,#pq,#bowl{forced-color-adjust:none}.tabs button[aria-selected=true]{border-color:Highlight}.seg button[aria-pressed=true]{forced-color-adjust:none}}
-/* Kopf mit Logo: am Handy neben der Hundeauswahl, sonst über beide Zeilen. Negative Ränder gleichen den Leerraum in der Datei aus */
-header .in{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}#logo{width:100px;height:100px;margin:-10px -9px -12px -10px;grid-row:2}.kopf{grid-column:1/-1}.pick{grid-column:2;max-width:none}
-@media(max-width:480px){.pick{gap:8px}.pick button{padding-inline:8px}.pick select{padding-inline:7px 0}}
-@media(min-width:620px){header .in{column-gap:22px}#logo{width:138px;height:138px;margin:0 0 0 -10px;grid-row:1/3}.kopf{grid-column:2}.pick{max-width:460px;width:100%}}
+/* Kopf nur mit Logo und Name. Negative Ränder gleichen den Leerraum in der Logodatei aus */
+header .in{display:flex;align-items:center;gap:14px}#logo{flex:none;width:108px;height:108px;margin:-10px -8px -10px -12px}header .in h1{margin:0;text-wrap:balance}
+@media(min-width:620px){header .in{gap:24px}#logo{width:138px;height:138px}}
+.wahl.band{padding-block:14px 6px}.pick>*{max-width:320px}
+.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.ansicht label{flex:0 1 170px}#design{display:inline-flex;align-items:center;gap:10px}footer p{margin:0}
 </style>
 <style id="css-classic" media="not all">
 :root{color-scheme:light;--bg:#fff;--ink:#2a1a10;--sub:#6d5747;--sun:#f6bd3b;--red:#b92f1c;--line:#dccdbd;--soft:#fbf1e0;--ok:#3b6e4f;--mid:#8a5700;--edge:#8c7867;--none:#75665a}
@@ -154,8 +154,8 @@ header,#hund .band,#ration .band:last-child{background:var(--sun)}#hund .sub{col
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 40px}.fg .v{float:right}.mt{height:14px;border-radius:7px;background:var(--line);position:relative;margin:14px 0 4px}.mt i{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.6}.mt u{position:absolute;top:-5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ink);border:3px solid var(--soft)}.mt u.aus{background:var(--red)}.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
 #pq{width:100%;height:300px;display:block}#pq text{fill:var(--ink);font-size:13px}#pql{font-size:14px;columns:2 260px;padding-left:22px}.scroll table{min-width:560px}
 .lb{font-size:14px;font-weight:600}#prodbox{position:relative}#prod{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:4px;padding:8px 12px;font-weight:400;text-align:left;color:var(--ink);background:var(--bg);border:1.5px solid var(--edge)}#prod::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}#prod:disabled{opacity:.6}#prodtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#prodmenu,.kat{border:1.5px solid var(--line);margin-top:4px}#prodmenu button{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#prodmenu button span{flex:none;color:var(--sub);font-weight:400}#prodmenu .zur{font-weight:700;background:var(--soft)}#prodmenu p{margin:0;padding:8px 14px 4px}.hits.kat{max-height:250px}.katf{grid-column:1/-1}#imp ul{margin:4px 0 14px;padding-left:20px}#imp .btns{display:grid}
-.fnew{margin-bottom:8px}.fnew .btns{margin:12px 0}.fnew .hits{background:var(--soft)}header.band{padding-block:clamp(16px,3vw,28px) 14px}header h1{font-size:clamp(26px,4vw,40px);margin-bottom:12px}.pick{display:flex;gap:12px;align-items:end;max-width:460px}.pick label{flex:1}
-.tabs>div{display:flex}.tabs{position:sticky;top:0;z-index:5;overflow-x:auto;background:var(--sun);padding:0 max(5vw - 14px,2px);border-bottom:2px solid var(--ink);scrollbar-width:none}.tabs button{background:none;color:var(--ink);border-radius:0;padding:10px 14px;flex:none;border-bottom:4px solid transparent}.tabs button[aria-selected=true]{border-color:var(--red);font-weight:800}
+.fnew{margin-bottom:8px}.fnew .btns{margin:12px 0}.fnew .hits{background:var(--soft)}header.band{padding-block:clamp(16px,3vw,28px) 14px}header h1{font-size:clamp(26px,4vw,40px);margin-bottom:12px}.pick{display:flex;gap:12px;align-items:end}.pick label{flex:1}
+.tabs>div{display:flex}.tabs{position:sticky;top:0;z-index:5;overflow-x:auto;background:var(--bg);padding:0 max(5vw - 14px,2px);border-bottom:2px solid var(--ink);scrollbar-width:none}.tabs button{background:none;color:var(--ink);border-radius:0;padding:10px 14px;flex:none;border-bottom:4px solid transparent}.tabs button[aria-selected=true]{border-color:var(--red);font-weight:800}
 @media(max-width:420px){.tabs button{padding:10px 9px;font-size:15px}}
 #hund .band{padding-top:18px}.id3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;margin-bottom:18px}.id3:not(:has(canvas:not([hidden]))){grid-template-columns:minmax(0,560px)}.id3 label{margin-bottom:12px}#dog3d{width:100%;height:clamp(230px,34vw,360px);display:block;touch-action:pan-y;cursor:grab;border-radius:12px}@supports(color:light-dark(#fff,#000)){#dog3d{background:radial-gradient(closest-side,light-dark(transparent,#b98f35),transparent)}}.id3 .btns{margin:0}
 /* Seitenspalte erst, wenn die Tabelle daneben genug Platz hat. Name, Menge und × brechen um, statt den Namen zu quetschen */
@@ -172,18 +172,20 @@ input::-webkit-date-and-time-value{text-align:left}
 /* Hoher Kontrast unter Windows: Diagrammfarben behalten */
 @media(forced-colors:active){.bar,.mt,.mt *,.bar i,.hb u,.ct u,.lg i,.pl i,.ring svg,.pie svg,#pq,#bowl{forced-color-adjust:none}.tabs button[aria-selected=true]{border-color:Highlight}.seg button[aria-pressed=true]{forced-color-adjust:none}}
 #msgbox.gut{background:#2c6142;color:#fff}#feedsave.da{opacity:1;background:none;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
-.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}header .kopf h1{flex:1;text-wrap:balance;margin:0;align-self:center}#design{flex:none;width:44px;padding:0;display:grid;place-items:center}#stil{flex:none;width:auto;margin:0;padding-right:6px}
+
 @media(max-width:650px){header h1{font-size:clamp(19px,6.1vw,26px)}}
 /* Teile, die es im alten Aufbau nicht gab */
-.ic{pointer-events:none;width:22px;height:22px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tabs .ic,#msgbox .ic{display:none}#msgzu .ic{display:block!important}
+#design .ic{width:22px}.ic{pointer-events:none;width:22px;height:22px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tabs .ic,#msgbox .ic{display:none}#msgzu .ic{display:block!important}
 .row button,#msgzu{display:grid;place-items:center}#msgzu .ic,.x .ic{width:20px;height:20px}.big small{font-size:.45em}.two.eng{align-items:center}label.katf{grid-column:auto}#prodmenu button.zur{justify-content:flex-start}#prodmenu button span{display:flex;align-items:center;gap:6px}#feedsave{display:inline-flex;align-items:center;gap:6px}
 .pie circle{stroke-width:18}.ring circle{stroke-width:11}#pq circle{fill:var(--s1);stroke:var(--soft)}
 #update{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:560px;margin:auto}#update button{background:var(--bg);color:var(--ink)}
 footer.band{padding-block:18px}
-/* Kopf mit Logo: am Handy neben der Hundeauswahl, sonst über beide Zeilen. Negative Ränder gleichen den Leerraum in der Datei aus */
-header .in{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}#logo{width:100px;height:100px;margin:-10px -9px -12px -10px;grid-row:2}.kopf{grid-column:1/-1}.pick{grid-column:2;max-width:none}
-@media(max-width:480px){.pick{gap:8px}.pick button{padding-inline:8px}.pick select{padding-inline:7px 0}}
-@media(min-width:620px){header .in{column-gap:22px}#logo{width:138px;height:138px;margin:0 0 0 -10px;grid-row:1/3}.kopf{grid-column:2}.pick{max-width:460px;width:100%}}
+/* Kopf nur mit Logo und Name. Negative Ränder gleichen den Leerraum in der Logodatei aus */
+header .in{display:flex;align-items:center;gap:14px}#logo{flex:none;width:108px;height:108px;margin:-10px -8px -10px -12px}header .in h1{margin:0;text-wrap:balance}
+@media(min-width:620px){header .in{gap:24px}#logo{width:138px;height:138px}}
+.wahl.band{padding-block:14px 6px}.pick>*{max-width:320px}
+.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.ansicht label{flex:0 1 170px}#design{display:inline-flex;align-items:center;gap:10px}footer p{margin:0}
+header.band{padding-block:14px}header.band .in h1{font-size:clamp(25px,7.4vw,32px)}@media(min-width:620px){header.band .in h1{font-size:clamp(32px,4vw,44px)}}
 </style>
 <script>/* Gewähltes Design vor dem ersten Zeichnen setzen, sonst blitzt das andere auf */try{var t=localStorage.getItem('futterrechner-design');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('futterrechner-stil')==='classic'){document.documentElement.setAttribute('data-stil','classic');document.getElementById('css-premium').media='not all';document.getElementById('css-classic').media='all'}}catch(e){}</script>
 </head><body>
@@ -194,10 +196,9 @@ header .in{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px
 window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidden=false;b.firstChild.textContent='Der Rechner konnte nicht starten. Meist ist der Browser zu alt. Auf dem iPad braucht er mindestens iPadOS 15.4.'});})();
 </script>
 <svg hidden><symbol id="i-hund" viewBox="0 0 24 24"><path d="M8.5 5.5C6.2 4.7 4.2 6 3.6 8.6c-.5 2.2-.3 4.4.6 5.2 1.3 1 2.9-.8 3.5-2.9M15.5 5.5c2.3-.8 4.3.5 4.9 3.1.5 2.2.3 4.4-.6 5.2-1.3 1-2.9-.8-3.5-2.9M8.5 5.5c2-1 5-1 7 0M7.7 10.9c-.4 3.5.4 5.3 1.9 7.1 1.3 1.6 3.5 1.6 4.8 0 1.5-1.8 2.3-3.6 1.9-7.1M10.7 14.9h2.6L12 16.3ZM12 16.3v1.4M10 11.2v.2M14 11.2v.2"/></symbol><symbol id="i-futtermittel" viewBox="0 0 24 24"><path d="M7 3h10l-1.2 3L18 9.5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9.5L8.2 6ZM8.2 6h7.6M9.5 14.5h5"/></symbol><symbol id="i-ration" viewBox="0 0 24 24"><path d="M3 11.5h18l-1.9 6.9a2 2 0 0 1-2 1.6H6.9a2 2 0 0 1-2-1.6ZM6.5 11.5C6.7 8.3 9 6.2 12 6.2s5.3 2.1 5.5 5.3"/></symbol><symbol id="i-tagesplan" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10.2h16M8.5 3v4M15.5 3v4M8 14.2h8M8 17.4h5"/></symbol><symbol id="i-daten" viewBox="0 0 24 24"><path d="M12 4v10.5M8 10.8l4 3.9 4-3.9M4 15.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-links" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol><symbol id="i-rechts" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol><symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-mond" viewBox="0 0 24 24"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"/></symbol></svg>
-<header class="band wald"><div class="in">
-<img id="logo" alt="" width="1254" height="1254"><div class="kopf"><h1>Futterrechner für Hunde</h1><select id="stil" aria-label="Design auswählen"><option value="premium">Premium</option><option value="classic">Classic</option></select><button id="design" class="alt" hidden></button></div>
-<div class="pick"><label>Hund<select id="dogsel"></select></label><button id="undo" class="alt">Rückgängig</button></div></div></header>
-<nav class="tabs wald" aria-label="Bereiche"><div role="tablist"><button role="tab" id="t-hund" data-tab="hund" aria-controls="hund"><svg class="ic" aria-hidden="true"><use href="#i-hund"/></svg>Hund</button><button role="tab" id="t-futtermittel" data-tab="futtermittel" aria-controls="futtermittel"><svg class="ic" aria-hidden="true"><use href="#i-futtermittel"/></svg>Futtermittel</button><button role="tab" id="t-ration" data-tab="ration" aria-controls="ration"><svg class="ic" aria-hidden="true"><use href="#i-ration"/></svg>Ration</button><button role="tab" id="t-tagesplan" data-tab="tagesplan" aria-controls="tagesplan"><svg class="ic" aria-hidden="true"><use href="#i-tagesplan"/></svg>Tagesplan</button><button role="tab" id="t-daten" data-tab="daten" aria-controls="daten"><svg class="ic" aria-hidden="true"><use href="#i-daten"/></svg>Daten</button></div></nav>
+<header class="band wald"><div class="in"><img id="logo" alt="" width="1254" height="1254"><h1>Futterrechner für Hunde</h1></div></header>
+<div class="band wahl"><div class="in pick"><label>Hund<select id="dogsel"></select></label><button id="undo" class="alt">Rückgängig</button></div></div>
+<nav class="tabs" aria-label="Bereiche"><div role="tablist"><button role="tab" id="t-hund" data-tab="hund" aria-controls="hund"><svg class="ic" aria-hidden="true"><use href="#i-hund"/></svg>Hund</button><button role="tab" id="t-futtermittel" data-tab="futtermittel" aria-controls="futtermittel"><svg class="ic" aria-hidden="true"><use href="#i-futtermittel"/></svg>Futtermittel</button><button role="tab" id="t-ration" data-tab="ration" aria-controls="ration"><svg class="ic" aria-hidden="true"><use href="#i-ration"/></svg>Ration</button><button role="tab" id="t-tagesplan" data-tab="tagesplan" aria-controls="tagesplan"><svg class="ic" aria-hidden="true"><use href="#i-tagesplan"/></svg>Tagesplan</button><button role="tab" id="t-daten" data-tab="daten" aria-controls="daten"><svg class="ic" aria-hidden="true"><use href="#i-daten"/></svg>Daten</button></div></nav>
 <main><div id="msgbox" class="wald"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span id="msg" role="status"></span><button id="msgundo" class="alt" hidden>Rückgängig</button><button id="msgzu" class="alt" aria-label="Meldung schließen"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <div class="tab" id="hund" role="tabpanel" aria-labelledby="t-hund"><section class="band"><div class="in frei"><h2 class="vh">Hund und Energiebedarf</h2>
 <div class="id3 karte"><div><label>Rasse<select id="d-rasse"><option value="andere">Andere</option><option value="kleinpudel">Kleinpudel</option><option value="koenigspudel">Großpudel</option></select></label>
@@ -295,7 +296,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <span id="hitn" class="vh" role="status"></span>
 <div id="update" class="wald" hidden><span>Eine neue Version ist da.</span><button id="updateok">Jetzt laden</button></div>
 <dialog id="ed" aria-labelledby="edt"></dialog><dialog id="frage" aria-labelledby="fraget"></dialog><dialog id="imp" aria-labelledby="impt"></dialog>
-<footer class="band sub"><div class="in">Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Ration“.</div></footer>
+<footer class="band sub"><div class="in"><div class="ansicht"><label>Design<select id="stil"><option value="premium">Premium</option><option value="classic">Classic</option></select></label><button id="design" class="alt" hidden></button></div><p>Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Ration“.</p></div></footer>
 <script src="bls-daten.js"></script>
 <script src="bls-zusatz.js"></script>
 <script src="rechenkern.js"></script>
