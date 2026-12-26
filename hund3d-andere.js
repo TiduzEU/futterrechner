@@ -1,6 +1,7 @@
 /* 3D-Modell „Andere“, nach einem eigenen Gemälde des Nutzers.
    Der Hund besteht aus weich verschmolzenen Grundkörpern. Das Netz entsteht erst beim Anzeigen im Browser.
    Maße in Bildpunkten des Gemäldefotos (Kopf links), P() rechnet um: x vorn, y oben, z Seite. */
+if(typeof HUND3D==='undefined')window.HUND3D={};
 HUND3D.andere={cm:60,len:0,gemalt:1,bauen(){
 const U=1025,P=(X,Y,z=0)=>[-(X-650)/U,(1960-Y)/U,z],R=(a,b,c)=>[a/U,b/U,c],M=Math;
 let x=0,y=0,z=0; // aktueller Punkt
