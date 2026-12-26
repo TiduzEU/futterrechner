@@ -60,7 +60,7 @@ const full1=f=>[f.brand,f.name].map(x=>String(x||'').trim()).filter(Boolean).joi
 const valid=s=>s&&Array.isArray(s.dogs)&&s.dogs.length&&Array.isArray(s.own);
 // Vorgabe je Rasse. s.rot: „Andere“ wurde einmalig vom früheren Schwarz auf die Farbe des Gemäldes umgestellt
 const farbe0=r=>!r||r==='andere'?'gemalt':'schwarz';
-const norm=s=>{s.mods??={};s.view={auf:Array.isArray(s.view?.auf)?s.view.auf:[]};s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),farbe:farbe0(d.rasse),...d};if(!s.rot&&x.rasse==='andere'&&x.farbe==='schwarz')x.farbe='gemalt';x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};x.plan=planFix(x.plan);if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe=farbe0(x.rasse);x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=wet(mig(x.feed||{mode:'an'}));return x});s.own.forEach(o=>{if(o.feed)o.g=katOf(o.feed);if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=mik(o.feed,k))});s.own.forEach(o=>o.feed&&wet(o.feed));s.rot=1;return s};
+const norm=s=>{s.mods??={};delete s.view;s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),farbe:farbe0(d.rasse),...d};if(!s.rot&&x.rasse==='andere'&&x.farbe==='schwarz')x.farbe='gemalt';x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};x.plan=planFix(x.plan);if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe=farbe0(x.rasse);x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=wet(mig(x.feed||{mode:'an'}));return x});s.own.forEach(o=>{if(o.feed)o.g=katOf(o.feed);if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=mik(o.feed,k))});s.own.forEach(o=>o.feed&&wet(o.feed));s.rot=1;return s};
 const dog=()=>S.dogs[S.cur]||S.dogs[S.cur=0],raw=id=>BASE.get(id)||S.own.find(f=>f.id===id);
 function find(id){const b=raw(id),m=S.mods[id];if(!b||!m)return b;const o={...b,...m};if('a'in m&&!('ret'in m))o.ret=m.a==null?null:b.a>0?b.ret/b.a*m.a:m.a;return o}
 let full=false;
@@ -113,16 +113,24 @@ function tips(k,gap){const seen=new Set;return[...tipListe().map(f=>S.mods[f.id]
 function out(){const d=dog();need=dogNeed(d);sum=sumRecipe(d.rows,find);ZEIG[aktiv](d)}
 const ergebnis=()=>{if(!need)return null;const t=sum.t,nut={},{e}=calcFeed(dog().feed);for(const[k]of NUT){const r=rate(k,t,sum.miss,need);nut[k]=[r.v,need.need[k],r.st]}return{kcal:need.kcal,g:t.g,rk:t.kcal,cap:t.p?(t.ca||0)/t.p:0,feedg:e.kcal>0?need.kcal/e.kcal*100:0,nut}};
 const leere=(...L)=>L.forEach(i=>$(i).textContent='');
+// Rechenweg zum Energiebedarf mit Einheiten. Rechnet nichts neu, sondern zerlegt need.kcal
+function rechenweg(d){
+  const P=need.parts,G=P.filter(p=>!p[2]),f=G.reduce((s,p)=>s+p[1],0),J='\u00a0kcal',K=J+' am Tag',kg=v=>nf(v,2)+'\u00a0kg',je=' je kg Stoffwechselgewicht',vz=v=>(v<0?'−':'+')+nf(Math.abs(v),2),mal=`${nf(f,2)+J+je} × ${kg(need.sg)} = ${nf(f*need.sg)+K}`,welpe=['early','late'].includes(need.stage);
+  const Z=G.length>1?[...G.map(([t,v],i)=>[t,(i?vz(v):nf(v,2))+J+je]),['Zusammen',mal]]:[[G[0][0],mal]];let s=f*need.sg;
+  for(const[t,v,b]of P)if(b){const q=b==='%'?s*v/100:v*d.w;Z.push([t,b==='%'?`+${nf(v)}\u00a0% = +${nf(q)+K}`:`${vz(v)+J} je kg Körpergewicht × ${kg(+d.w)} = +${nf(q)+K}`]);s+=q}
+  if(P.length>G.length)Z.push(['Energiebedarf',nf(need.kcal)+K]);
+  $('rechnung').hidden=false;$('parts').innerHTML=Z.map(([t,v])=>`<li><span>${esc(t)}</span><b>${v}</b></li>`).join('');
+  $('sginfo').textContent=`Stoffwechselgewicht: Idealgewicht hoch 0,75, bei Welpen aktuelles Gewicht. Hier: ${kg(+(welpe?d.w:d.ideal))} hoch 0,75 = ${kg(need.sg)}. Alle Zahlen sind gerundet.`}
 const ZEIG={
 hund(d){
   dog3(d);document.querySelectorAll('.lak').forEach(e=>e.hidden=d.status!=='lakt');draw();
-  if(!need){$('kcal').textContent='–';$('kj').textContent='Bitte Geburtsdatum und beide Gewichte prüfen.';return leere('cmp','parts','dognote')}
+  if(!need){$('kcal').textContent='–';$('kj').textContent='Bitte Geburtsdatum und beide Gewichte prüfen.';$('rechnung').hidden=true;return leere('cmp','parts','sginfo','dognote')}
   $('ideall').textContent=['early','late'].includes(need.stage)?'Erwartetes Endgewicht, kg':'Idealgewicht, kg';
   $('kcal').textContent=nf(need.kcal);
-  const y=Math.floor(need.age/365.25);$('kj').textContent=`${nf(need.kcal*KJ)} kJ. Alter: ${y>=1?y+(y===1?' Jahr':' Jahre'):Math.floor(need.age/7)+' Wochen'}, Stoffwechselgewicht ${nf(need.sg,1)} kg.`;
+  const y=Math.floor(need.age/365.25);$('kj').textContent=`${nf(need.kcal*KJ)} kJ. Alter: ${y>=1?y+(y===1?' Jahr':' Jahre'):Math.floor(need.age/7)+' Wochen'}.`;
   $('nrcl').hidden=d.en!=='nrc'||need.stage!=='adult';
   const o=dogNeed({...d,en:d.en==='nrc'?'orig':'nrc'}),p=(o.kcal/need.kcal-1)*100;$('cmp').textContent=Math.abs(p)<.5?'':`Zum Vergleich ${d.en==='nrc'?'mit Einzelfaktoren':'nach NRC 2006'}: ${nf(o.kcal)} kcal, ${p>0?'+':'−'}${nf(Math.abs(p))} %`;
-  $('parts').innerHTML=need.parts.map(([t,v],i)=>`<li><span>${esc(t)}</span><b>${v==null?'':(i&&v>0?'+':'')+nf(v,1)}</b></li>`).join('');
+  rechenweg(d);
   $('dognote').textContent=need.notes.join(' ')},
 futtermittel(d){
   const f=d.feed,{m,e}=calcFeed(f),okf=e.kcal>0,wer=[f.brand,f.name].some(x=>String(x||'').trim()),g=okf&&need?need.kcal/e.kcal*100:0;let t='';
@@ -166,7 +174,7 @@ function charts(d,s){
   $('rtab').innerHTML=tafel('Zutaten der Ration',['Zutat','g/Tag','g/Woche','kcal','Protein','Fett','KH','Faser','Asche'],[...F.map(({f,g})=>[esc(f.n),nf(g,1),nf(g*7),nf(foodKcal(f)*g/100),...mk.map(k=>f[k]==null?'–':n1(f[k]*g/100))]),{k:'fett',z:['Summe',nf(t.g),nf(t.g*7),nf(t.kcal),...mk.map(k=>n1(t[k]||0))]},['Bedarf','','',nf(need.kcal),n1(need.need.prot),n1(need.need.fat),'','',''],['Abweichung','','',nf(t.kcal-need.kcal),n1((t.prot||0)-need.need.prot),n1((t.fat||0)-need.need.fat),'','','']]);
   // Nährstoffdeckung
   const I=NUT.map(([k,n,u])=>{return{k,n,u,need:need.need[k],...rate(k,t,s.miss,need)}});
-  const lueck=x=>x.st==='part'||x.st==='none',txt=x=>x.st==='none'?L.none:(x.st==='part'?'mind. ':'')+nf(x.pct)+'\u00a0%';
+  const lueck=x=>x.st==='part'||x.st==='none';
   const info=x=>{
     let o=x.need?`${sm(x.v)} von ${sm(x.need)} ${x.u} am Tag. `:`${sm(x.v)} ${x.u} am Tag. ${N} nennt für diese Lebensphase keinen Bedarf. `;
     if(x.part&&t.g)o+=`Keine Daten bei: ${s.miss[x.k].map(esc).join(', ')}. ${lueck(x)?'Deshalb steht nicht fest, ob der Bedarf gedeckt ist. ':''}`;
@@ -176,15 +184,13 @@ function charts(d,s){
     return`<p>${o}</p>${B.length?`<div class="ct"><p class="sub">Beitrag der Zutaten in % ${x.need?'des Bedarfs':'der Menge'}</p>${B.slice(0,8).map(([n,v])=>`<div><span>${esc(n)}</span><u style="width:${v/mx*100}%"></u><b>${p0(v/base*100)}</b></div>`).join('')}</div>`:''}`};
   infoZu=k=>info(I.find(x=>x.k===k));
   const open=new Set([...document.querySelectorAll('#cov .n[open]')].map(e=>e.dataset.k)),von=(...st)=>I.filter(x=>st.includes(x.st)),n=x=>x.n;
-  // Nach Status sortiert. „info“ (kein Bedarfswert) steht nur in der Tabelle
-  const zeile=x=>`<details class="n ${x.st}" data-k="${x.k}"${open.has(x.k)?' open':''}><summary><span class="s"><span>${x.n}</span><span class="bar"><i style="width:${Math.min(100,x.pct/2)}%"></i></span><em>${txt(x)}</em></span></summary><div>${open.has(x.k)?info(x):''}</div></details>`;
-  const over=von('over'),low=von('low').sort((a,b)=>a.pct-b.pct),near=von('near').sort((a,b)=>a.pct-b.pct),gaps=[...von('part').sort((a,b)=>a.pct-b.pct),...von('none')],gut=von('ok'),leer=!t.g;
-  const offen=(T,X)=>X.length?`<section class="grp"><h3>${T}<small>${X.length}</small></h3>${X.map(zeile).join('')}</section>`:'',zu=(g,T,X,p='')=>X.length?`<details class="kat" data-g="${g}"${S.view.auf.includes(g)?' open':''}><summary><h3>${T}</h3><small>${X.length}</small></summary>${p}${X.map(zeile).join('')}</details>`:'';
-  const auch=[near.length&&`${near.length} knapp`,gaps.length&&`${gaps.length} mit Datenlücken`].filter(Boolean),ruhig=over.length||low.length?'':auch.length?`Kein Nährstoff ist zu viel oder zu wenig. Offen bleiben ${auch.join(' und ')}.${gaps.length?' Bei Datenlücken steht nicht fest, ob der Bedarf gedeckt ist.':''}`:'Alle Nährstoffe mit Bedarfswert sind gedeckt.';
-  $('covhint').textContent=leer?'':`Bedarf nach ${N}. Die Linie markiert 100\u00a0%. Tippe auf einen Nährstoff für Beiträge der Zutaten und Vorschläge.`;
-  $('cov').innerHTML=leer?'<p>Füge zuerst Zutaten hinzu.</p>':(ruhig?`<p class="note">${ruhig}</p>`:'')+offen('Zu viel',over)+offen('Zu wenig',low)+zu('near','Knapp',near)+zu('gap','Datenlücken',gaps,'<p class="sub">Bei mindestens einer Zutat fehlen Werte. Das belegt keinen Mangel.</p>')+zu('ok','Gedeckt',gut);
-  const kurz=X=>(X.length>5?X.slice(0,4):X).map(n).join(', ')+(X.length>5?` und ${X.length-4} weitere`:'');
-  $('kurz').innerHTML=(leer?['Noch keine Zutaten.']:[over.length&&'<b>Zu viel:</b> '+kurz(over),low.length&&'<b>Zu wenig:</b> '+kurz(low),!over.length&&!low.length&&'Kein Nährstoff ist zu viel oder zu wenig.',auch.length&&'<b>Außerdem:</b> '+auch.join(', ')]).filter(Boolean).map(x=>`<li>${x}</li>`).join('');
+  // Feste Reihenfolge nach GROUPS, unabhängig von Menge und Status. „≥“ heißt: Bei mindestens einer Zutat fehlen Werte
+  const wert=x=>x.st==='none'?'–':(x.st==='part'||!x.need&&x.part?'≥\u00a0':'')+(x.need?nf(x.pct)+'\u00a0%':sm(x.v)+'\u00a0'+x.u);
+  const zeile=x=>`<details class="n ${x.st}${x.need?'':' frei0'}" data-k="${x.k}"${open.has(x.k)?' open':''}><summary><span class="s"><span>${x.n}</span>${x.need?`<span class="bar"><i style="width:${Math.min(100,x.pct/2)}%"></i></span>`:''}<b>${wert(x)}</b><em>${L[x.st]}</em></span></summary><div>${open.has(x.k)?info(x):''}</div></details>`;
+  $('covhint').textContent=`${t.g?'':'Füge zuerst Zutaten hinzu. '}Bedarf nach ${N}. Die Linie markiert 100\u00a0%. Ohne Bedarfswert steht nur die Menge da. „≥“ heißt: Bei mindestens einer Zutat fehlen Werte. Das belegt keinen Mangel. Tippe auf einen Nährstoff für Beiträge der Zutaten und Vorschläge.`;
+  $('cov').innerHTML=GROUPS.map(([T,a,b])=>`<section class="grp"><h3>${T}</h3>${I.slice(a,b).map(zeile).join('')}</section>`).join('');
+  const A=['over','low','near'].map(k=>[von(k).length,L[k]]).filter(x=>x[0]),z=A.reduce((s,x)=>s+x[0],0),g=von('part','none').length;
+  $('kurz').textContent=!t.g?'Noch keine Zutaten.':(z?`${z} ${z===1?'Auffälligkeit':'Auffälligkeiten'}: ${A.map(x=>x.join(' ')).join(', ')}.`:'Keine Auffälligkeiten.')+(g?` Bei ${g} ${g===1?'Nährstoff':'Nährstoffen'} sind die Daten lückenhaft.`:'');
   const ohne=von('info').map(n);$('ohne').textContent=ohne.length?`Ohne Bedarfswert: ${ohne.join(', ')}.`:'';
   $('atab').innerHTML=tafel('Alle Nährstoffe',['Nährstoff','Ration','Bedarf','Deckung','Bewertung'],[{n:'Energie',u:'kcal',v:t.kcal,need:need.kcal,pct:t.kcal/need.kcal*100,st:$('ebar').className.slice(4)},...GROUPS.flatMap(([,a,b])=>I.slice(a,b))].map(x=>[x.n+', '+x.u,x.st==='none'?'–':sm(x.v),x.need?sm(x.need):'–',x.st==='none'||x.st==='info'?'–':nf(x.pct)+' %',L[x.st]]));
   // Kennzahlen
@@ -192,11 +198,10 @@ function charts(d,s){
     return`<div><b><span class="v">${x.v==null?'keine Daten':nf(x.v,x.max<=8?2:1)+x.u}</span>${x.n}</b><div class="mt"><i style="left:${q(x.a)}%;right:${100-q(x.b)}%;border-radius:7px"></i>${x.v==null?'':`<u${ok?'':' class="aus"'} style="left:${q(x.v)}%"></u>`}</div><div class="ends"><span>${nf(x.min)}</span><span>${x.v==null?'':(ok?'im Zielbereich':x.v<x.a?'unter dem Ziel':'über dem Ziel')+(x.part?', Daten lückenhaft':'')}</span><span>${nf(x.max)}</span></div><p class="sub" style="margin:4px 0 0"><b>Zielbereich: ${ziel}.</b> ${x.h}</p></div>`}).join('');
   PQ=F.map(({f})=>({n:f.n,x:f.prot,y:easy(k=>val(f,k),need.need,f.prot)})).filter(p=>p.x>=.5&&p.y!=null);scatter();
 }
-// Kategorien der Nährstoffdeckung auf- und zuklappen, die Auswahl bleibt gespeichert
 // Beiträge und Vorschläge zu einem Nährstoff erst berechnen, wenn er geöffnet wird
 const fuelle=d=>{const b=d?.lastElementChild;if(b&&!b.firstChild)b.innerHTML=infoZu(d.dataset.k)};
 $('cov').addEventListener('click',e=>fuelle(e.target.closest('.n>summary')?.parentElement));
-document.addEventListener('toggle',e=>{const t=e.target;if(t.open&&t.matches?.('.n'))fuelle(t);if(!t.matches?.('.kat'))return;const g=t.dataset.g,A=S.view.auf;if(A.includes(g)===t.open)return;S.view.auf=t.open?[...A,g]:A.filter(x=>x!==g);save()},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t.open&&t.matches?.('.n'))fuelle(t)},true);
 function scatter(){
   const W=$('pq').clientWidth||320,H=300,l=44,b=42,xm=Math.max(10,Math.ceil(Math.max(0,...PQ.map(p=>p.x))/5)*5),ym=Math.max(30,Math.ceil(Math.max(0,...PQ.map(p=>p.y))/10)*10),X=v=>l+v/xm*(W-l-16),Y=v=>H-b-v/ym*(H-b-32);let o='';
   $('pq').setAttribute('viewBox',`0 0 ${W} ${H}`);
