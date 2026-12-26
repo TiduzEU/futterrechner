@@ -89,12 +89,15 @@ function warnFeed(f){const w=[];
   if(mac(f,'fat')&&g(['n3'])+g(['n6'])>mac(f,'fat')+.01)w.push('Omega-3 und Omega-6 ergeben zusammen mehr als das Fett.');
   return w.join(' ')}
 /* ---- Ausgabe ---- */
-const COL=['#b69a65','#8a5f45','#d9cfb4','#4f6b78','#a9b8a6','#6d5872','#c98f6e','#3f7462','#e6e9e0'];
+const classic=()=>document.documentElement.dataset.stil==='classic';
+// Napf: Farben der Schichten und welche davon helle Schrift brauchen
+const COLC=['#8f2f22','#d9774a','#f1d9a2','#e8892b','#6f8f3f','#fff3cf','#a65a3a','#c9a35c','#5b6fa8'],COL=['#b69a65','#8a5f45','#d9cfb4','#4f6b78','#a9b8a6','#6d5872','#c98f6e','#3f7462','#e6e9e0'];
 function draw(){
+  const cl=classic(),F=cl?COLC:COL,hell=cl?[0,4,6,8]:[1,3,5,7];
   const rows=dog().rows.filter(r=>+r.g>0&&find(r.id)).sort((a,b)=>b.g-a.g),pct=need?sum.t.kcal/need.kcal:0,H=Math.min(1.12,pct)*112;let y=186,o='';
-  rows.forEach((r,i)=>{const h=H*r.g/sum.t.g,n=find(r.id).n;y-=h;o+=`<rect x="30" y="${y}" width="380" height="${h+1}" fill="${COL[i%9]}"/>`;if(h>15)o+=`<text x="220" y="${y+h/2+5}" text-anchor="middle" font-size="14" font-weight="600" fill="${[1,3,5,7].includes(i%9)?'#fff':'#16231e'}">${esc(n.length>32?n.slice(0,30)+'…':n)}, ${nf(r.g,1)} g</text>`});
+  rows.forEach((r,i)=>{const h=H*r.g/sum.t.g,n=find(r.id).n;y-=h;o+=`<rect x="30" y="${y}" width="380" height="${h+1}" fill="${F[i%9]}"/>`;if(h>15)o+=`<text x="220" y="${y+h/2+5}" text-anchor="middle" font-size="14" font-weight="600" fill="${hell.includes(i%9)?'#fff':cl?'#2a1a10':'#16231e'}">${esc(n.length>32?n.slice(0,30)+'…':n)}, ${nf(r.g,1)} g</text>`});
   $('bowl').setAttribute('aria-label',sum.t.g?`Napf: ${nf(sum.t.g)} g decken ${nf(pct*100)} % der Energie`:'Der Napf ist leer');
-  $('bowl').innerHTML=`<defs><clipPath id="c"><path d="M56 55H384L407 193H33Z"/></clipPath></defs><g clip-path="url(#c)">${o}</g><g fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"><path d="M52 52H388L412 196H28Z"/><rect x="42" y="42" width="356" height="10" rx="5"/><path d="M20 206H420" opacity=".5"/></g><text x="220" y="26" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">${sum.t.g?`${nf(sum.t.g)} g decken ${nf(pct*100)} % der Energie`:'Der Napf ist leer'}</text>`;
+  $('bowl').innerHTML=`<defs><clipPath id="c"><path d="M56 55H384L407 193H33Z"/></clipPath></defs>${cl?`<ellipse cx="220" cy="206" rx="200" ry="10" fill="#000" opacity=".18"/><path d="M50 48H390L424 206H16Z" fill="#b92f1c"/><path d="M390 48 424 206H330L346 48Z" fill="#93210f"/><g clip-path="url(#c)"><rect width="440" height="220" fill="#fffaf0"/>${o}</g><rect x="42" y="42" width="356" height="13" rx="6.5" fill="#dd4c35"/>`:`<g clip-path="url(#c)">${o}</g><g fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"><path d="M52 52H388L412 196H28Z"/><rect x="42" y="42" width="356" height="10" rx="5"/><path d="M20 206H420" opacity=".5"/></g>`}<text x="220" y="26" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">${sum.t.g?`${nf(sum.t.g)} g decken ${nf(pct*100)} % der Energie`:'Der Napf ist leer'}</text>`;
 }
 const L={ok:'gedeckt',near:'knapp',low:'zu wenig',over:'zu viel',part:'lückenhaft',none:'keine Daten',info:'kein Bedarfswert'},NN={fediaf:'FEDIAF 2024',nrc:'NRC 2006'};
 function tips(k,gap){const seen=new Set;return[...tipListe().map(f=>S.mods[f.id]?find(f.id):f),...S.own].filter(f=>val(f,k)>0&&gap/val(f,k)<=3).sort((p,q)=>val(q,k)-val(p,k)).filter(f=>{const w=f.n.split(/[ ,/]/)[0];return!seen.has(w)&&seen.add(w)}).slice(0,5).map(f=>`${esc(f.n)} ${sm(gap/val(f,k)*100)} g`)}
@@ -196,7 +199,7 @@ function scatter(){
   for(let i=0;i<=ym;i+=10)o+=`<line x1="${l}" x2="${W-16}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(i)+4}" text-anchor="end">${i}</text>`;
   for(let i=0;i<=xm;i+=xm>40?20:xm>20?10:5)o+=`<text x="${X(i)}" y="${H-b+18}" text-anchor="middle">${i}</text>`;
   o+=`<text x="${(W+l)/2}" y="${H-4}" text-anchor="middle">Protein in %</text><text x="4" y="12">EASy in %</text>`;
-  o+=PQ.map((p,i)=>`<g><title>${esc(p.n)}</title><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="11" fill="#2f7189" stroke="var(--card)" stroke-width="2"/><text x="${X(p.x)}" y="${Y(p.y)+4.5}" text-anchor="middle" style="fill:#fff;font-weight:700">${i+1}</text></g>`).join('');
+  o+=PQ.map((p,i)=>`<g><title>${esc(p.n)}</title><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="11"  stroke-width="2"/><text x="${X(p.x)}" y="${Y(p.y)+4.5}" text-anchor="middle" style="fill:#fff;font-weight:700">${i+1}</text></g>`).join('');
   $('pq').innerHTML=PQ.length?o:'';$('pql').innerHTML=PQ.map(p=>`<li>${esc(p.n)}: ${nf(p.x,1)} % Protein, EASy ${nf(p.y)}\u00a0%</li>`).join('')||'';
 }
 const pqRo=new ResizeObserver(()=>scatter());pqRo.observe($('pq'));
