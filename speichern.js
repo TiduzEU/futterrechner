@@ -213,12 +213,12 @@ document.addEventListener('input',()=>{if(!$('msgundo').hidden)say('')});
 /* ---- Helles und dunkles Design ---- */
 // Ohne eigene Wahl gilt die Einstellung des Geräts. Die Wahl bleibt auf diesem Gerät und steht nicht in der CSV.
 {const DM=matchMedia('(prefers-color-scheme:dark)'),W=document.documentElement,B=$('design'),
-  zeig=()=>{const dk=(W.dataset.theme||(DM.matches?'dark':'light'))==='dark',t=dk?'Helles Design einschalten':'Dunkles Design einschalten';B.title=t;B.setAttribute('aria-label',t);
-    B.innerHTML=ic(dk?'sonne':'mond');
+  zeig=()=>{const dk=(W.dataset.theme||(DM.matches?'dark':'light'))==='dark',t=dk?'Heller Modus':'Dunkler Modus';
+    B.innerHTML=ic(dk?'sonne':'mond')+t;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content',classic()?dk?'#54390a':'#f6bd3b':dk?'#1b332b':'#203c34');
     // Logo nach dem Hintergrund im Kopf: Premium ist dort immer dunkel, Classic nur im dunklen Design. Das Favicon folgt dem Design
     const v=dk||!classic()?'dunkel':'hell',src=`pudel-logo-${v}.svg`;if($('logo').getAttribute('src')!==src)$('logo').src=src;
-    $('fav')?.setAttribute('href',`favicon-original-${dk?'dunkel':'hell'}.svg`);return dk};
+    $('fav')?.setAttribute('href',dk?'IMG-20261226-WA0004.jpg':'IMG-20261226-WA0003.jpg');return dk};
   // Zwei Designs: Es gilt immer nur eines der beiden Stylesheets
   $('stil').value=classic()?'classic':'premium';
   $('stil').addEventListener('change',e=>{const v=e.target.value;W.dataset.stil=v;for(const n of['premium','classic'])$('css-'+n).media=n===v?'all':'not all';try{localStorage.setItem('futterrechner-stil',v)}catch{}zeig();ZEIG[aktiv](dog())});
