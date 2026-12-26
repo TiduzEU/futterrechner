@@ -156,7 +156,7 @@ function charts(d,s){
   const I=NUT.map(([k,n,u])=>{return{k,n,u,need:need.need[k],...rate(k,t,s.miss,need)}});
   const txt=x=>x.st==='none'||x.st==='info'?L[x.st]:nf(x.pct)+' % '+L[x.st];
   const info=x=>{
-    let o=x.need?`${sm(x.v)} von ${sm(x.need)} ${x.u} am Tag. `:`${sm(x.v)} ${x.u} am Tag. ${N} nennt für diese Lebensphase keinen Bedarf. ${{bio:'Gesunde Hunde brauchen Biotin normalerweise nicht zusätzlich.',vc:'Gesunde Hunde bilden Vitamin C selbst.'}[x.k]||''} `;
+    let o=x.need?`${sm(x.v)} von ${sm(x.need)} ${x.u} am Tag. `:`${sm(x.v)} ${x.u} am Tag. ${N} nennt für diese Lebensphase keinen Bedarf. `;
     if(x.part&&t.g)o+=`Keine Daten bei: ${s.miss[x.k].map(esc).join(', ')}. `;
     if(x.st==='over')o+=x.k==='kcal'?'Das ist mehr Energie, als der Hund braucht. ':`Die Obergrenze nach ${N} ist überschritten. `;
     const gap=x.need-x.v;if(x.k!=='kcal'&&gap>0&&x.st!=='ok'&&x.st!=='over'){const c=tips(x.k,gap);o+=c.length?'Die Lücke schließen rechnerisch: '+c.join(', ')+'. Danach alle anderen Werte prüfen.':'Keine der Zutaten schließt diese Lücke sinnvoll.'}
@@ -164,8 +164,10 @@ function charts(d,s){
     return`<p>${o}</p>${B.length?`<div class="ct"><p class="sub">Beitrag der Zutaten in % ${x.need?'des Bedarfs':'der Menge'}</p>${B.slice(0,8).map(([n,v])=>`<div><span>${esc(n)}</span><u style="width:${v/mx*100}%"></u><b>${p0(v/base*100)}</b></div>`).join('')}</div>`:''}`};
   infoZu=k=>info(k==='kcal'?E:I.find(x=>x.k===k));
   const open=new Set([...document.querySelectorAll('#cov details[open]')].map(e=>e.dataset.k));
-  $('covhint').textContent=`Bedarfswerte: ${N}. `+(V.cov==='balken'?'Die Linie in der Mitte markiert 100\u00a0%.':V.cov==='saeulen'?'Die gestrichelte Linie markiert 100\u00a0%, Säulen enden bei 200\u00a0%.':'Ein voller Ring bedeutet 100 % oder mehr.')+' Tippe auf einen Nährstoff für Beiträge der Zutaten und Vorschläge.';
-  $('cov').innerHTML=GROUPS.map(([T,a,b],gi)=>{const X=[...(gi?[]:[E]),...I.slice(a,b)],sel=X.find(x=>x.k===picked),at=x=>`data-pick="${x.k}" aria-pressed="${x.k===picked}" aria-label="${x.n}: ${txt(x)}" title="${x.n}: ${txt(x)}"`;
+  // Ohne Bedarfswert nur in der Tabelle, außer eine Obergrenze ist überschritten
+  const zeigen=x=>x.need||x.st==='over',ohne=I.filter(x=>!zeigen(x)).map(x=>x.n);
+  $('covhint').textContent=`Bedarfswerte: ${N}. `+(V.cov==='balken'?'Die Linie in der Mitte markiert 100\u00a0%.':V.cov==='saeulen'?'Die gestrichelte Linie markiert 100\u00a0%, Säulen enden bei 200\u00a0%.':'Ein voller Ring bedeutet 100 % oder mehr.')+' Tippe auf einen Nährstoff für Beiträge der Zutaten und Vorschläge.'+(ohne.length?` Ohne Bedarfswert und deshalb nur unter „Alle Werte als Tabelle“: ${ohne.join(', ')}.`:'');
+  $('cov').innerHTML=GROUPS.map(([T,a,b],gi)=>{const X=[...(gi?[]:[E]),...I.slice(a,b).filter(zeigen)],sel=X.find(x=>x.k===picked),at=x=>`data-pick="${x.k}" aria-pressed="${x.k===picked}" aria-label="${x.n}: ${txt(x)}" title="${x.n}: ${txt(x)}"`;
     // Kurzfassung im Kopf, damit Auffälliges auch zugeklappt sichtbar bleibt
     const z=k=>X.filter(x=>x.st===k).length,kurz=['low','near','over','part','none'].filter(z).map(k=>z(k)+' '+L[k]).join(', ')||(z('ok')?L.ok:'');
     return`<details class="kat" data-g="${T}"${V.zu.includes(T)?'':' open'}><summary><h3>${T}</h3><small>${kurz}</small></summary>`+(V.cov==='balken'?X.map(x=>`<details class="n ${x.st}" data-k="${x.k}"${open.has(x.k)?' open':''}><summary><span class="s"><span>${x.n}</span><span class="bar"><i style="width:${Math.min(100,x.pct/2)}%"></i></span><em>${txt(x)}</em></span></summary><div>${open.has(x.k)?info(x):''}</div></details>`).join('')
@@ -174,8 +176,8 @@ function charts(d,s){
     +(V.cov!=='balken'&&sel?`<div class="sel ${sel.st}"><b>${sel.n}: ${txt(sel)}</b>${info(sel)}</div>`:'')+'</details>'}).join('');
   $('atab').innerHTML=tafel('Alle Nährstoffe',['Nährstoff','Ration','Bedarf','Deckung','Bewertung'],[E,...GROUPS.flatMap(([,a,b])=>I.slice(a,b))].map(x=>[x.n+', '+x.u,x.st==='none'?'–':sm(x.v),x.need?sm(x.need):'–',x.st==='none'||x.st==='info'?'–':nf(x.pct)+' %',L[x.st]]));
   // Kennzahlen
-  $('fig').innerHTML=figures(s,need).map(x=>{const q=v=>Math.max(0,Math.min(100,(v-x.min)/(x.max-x.min)*100)),ok=x.v>=x.a&&x.v<=(x.b>=x.max?Infinity:x.b);
-    return`<div><b><span class="v">${x.v==null?'keine Daten':nf(x.v,x.max<=8?2:1)+x.u}</span>${x.n}</b><div class="mt"><i style="left:${q(x.a)}%;right:${100-q(x.b)}%;border-radius:7px"></i>${x.v==null?'':`<u style="left:${q(x.v)}%"></u>`}</div><div class="ends"><span>${nf(x.min)}</span><span>${x.v==null?'':(ok?'im Zielbereich':x.v<x.a?'unter dem Ziel':'über dem Ziel')+(x.part?', Daten lückenhaft':'')}</span><span>${nf(x.max)}</span></div><p class="sub" style="margin:4px 0 0">${x.h}</p></div>`}).join('');
+  $('fig').innerHTML=figures(s,need).map(x=>{const q=v=>Math.max(0,Math.min(100,(v-x.min)/(x.max-x.min)*100)),auf=x.b>=x.max,ok=x.v>=x.a&&(auf||x.v<=x.b),z=v=>nf(v,1),ziel=`${auf?'ab '+z(x.a):x.a<=x.min?'bis '+z(x.b):z(x.a)+' bis '+z(x.b)}${x.u.replace(':','zu')}`;
+    return`<div><b><span class="v">${x.v==null?'keine Daten':nf(x.v,x.max<=8?2:1)+x.u}</span>${x.n}</b><div class="mt"><i style="left:${q(x.a)}%;right:${100-q(x.b)}%;border-radius:7px"></i>${x.v==null?'':`<u${ok?'':' class="aus"'} style="left:${q(x.v)}%"></u>`}</div><div class="ends"><span>${nf(x.min)}</span><span>${x.v==null?'':(ok?'im Zielbereich':x.v<x.a?'unter dem Ziel':'über dem Ziel')+(x.part?', Daten lückenhaft':'')}</span><span>${nf(x.max)}</span></div><p class="sub" style="margin:4px 0 0"><b>Zielbereich: ${ziel}.</b> ${x.h}</p></div>`}).join('');
   PQ=F.map(({f})=>({n:f.n,x:f.prot,y:easy(k=>val(f,k),need.need,f.prot)})).filter(p=>p.x>=.5&&p.y!=null);scatter();
 }
 // Kategorien der Nährstoffdeckung auf- und zuklappen, die Auswahl bleibt gespeichert
