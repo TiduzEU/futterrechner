@@ -28,6 +28,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `druck.js`: Tagesplan als PDF
 - `speichern.js`: Speichern, CSV, Start
 - `usda-daten.js`: 42 Zutaten aus USDA SR28
+- `pudel-logo-*.svg`, `favicon-original-*.svg`: Logo und Favicon, je für helle und dunkle Flächen
 - `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
 - `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Pudel und ihre Anzeige
 - `hund3d-andere.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde, als Formeln
