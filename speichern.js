@@ -25,7 +25,10 @@ async function toFile(name,data){
       // Firefox auf iPad und iPhone ignoriert a.download und nimmt den letzten Teil der Adresse als Dateinamen.
       // Deshalb steht der Name zusätzlich hinter #/. Der Link bleibt bewusst außerhalb der Seite, sonst fängt Firefox den Klick ab.
       const url=URL.createObjectURL(new Blob([data],{type})),U={ä:'ae',ö:'oe',ü:'ue',Ä:'Ae',Ö:'Oe',Ü:'Ue',ß:'ss'};
-      a.href=url+'#/'+name.replace(/[äöüÄÖÜß]/g,c=>U[c]).replace(/[^\w.-]/g,'_');a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),12e4);return true}
+      a.href=url+'#/'+name.replace(/[äöüÄÖÜß]/g,c=>U[c]).replace(/[^\w.-]/g,'_');a.download=name;
+      // Manche Browser zeigen PDFs an, statt sie zu laden. Dann in einem neuen Tab, damit die App offen bleibt. Mit „opener“ kann er die Datei aus dieser App auch lesen.
+      if(type==='application/pdf'){a.target='_blank';a.rel='opener'}
+      a.click();setTimeout(()=>URL.revokeObjectURL(url),12e4);return true}
   }catch{}
   say('Die Datei wurde nicht gespeichert. Versuche es noch einmal oder öffne die App in Safari, Chrome oder Firefox.')}
 $('gespeichert').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const i=+b.dataset.i,a=b.dataset.do,o=(a.startsWith('calc')?dog().saves:S.sets)[i];if(!o)return;
