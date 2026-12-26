@@ -1,51 +1,57 @@
 # Futterrechner für Hunde
 
-Web-App (PWA) für iPad, iPhone, Mac und andere Geräte. Kein Konto, kein Tracking. Deine Eingaben bleiben im Browser und werden nicht übertragen. Beim Aufruf verarbeitet GitHub Verbindungsdaten, siehe Datenschutzerklärung. Hunde, Futter und Rationen liegen im Browser des jeweiligen Nutzers und lassen sich als CSV sichern und laden.
+Web-App, die den Energie- und Nährstoffbedarf eines Hundes berechnet und zeigt, wie gut eine Ration ihn deckt. Sie läuft im Browser, lässt sich installieren und funktioniert danach auch offline.
 
-## Auf GitHub Pages veröffentlichen
+**App öffnen: [tiduzeu.github.io/futterrechner](https://tiduzeu.github.io/futterrechner/)**
 
-1. Neues Repository anlegen, zum Beispiel `futterrechner`. Mit GitHub Free muss es öffentlich sein.
-2. Alle Dateien direkt in die oberste Ebene hochladen, nicht den umgebenden Ordner.
-3. Settings > Pages > Source „Deploy from a branch“, Branch `main`, Ordner `/ (root)`, speichern.
-4. Nach kurzer Zeit ist die App unter `https://<name>.github.io/futterrechner/` erreichbar.
+## Was die App kann
 
-## Installieren
+- Tagesbedarf nach Gewicht, Alter, Aktivität und Lebensphase, auch für Welpen sowie trächtige und säugende Hündinnen
+- Rationen aus über 7.000 Lebensmitteln und eigenen Futtermitteln, mit 42 Nährstoffen nach FEDIAF 2024 oder NRC 2006
+- Tagesplan mit Mahlzeiten als PDF
+- mehrere Hunde, gespeicherte Rationen und Sicherung als CSV
 
-- iPad und iPhone: Adresse in Safari öffnen, Teilen > Zum Home-Bildschirm.
-- Mac: in Safari Ablage > Zum Dock hinzufügen, oder in Chrome das Installieren-Symbol in der Adresszeile.
+Kein Konto, kein Tracking. Deine Eingaben bleiben im Browser und werden nicht übertragen. Beim Aufruf verarbeitet GitHub Verbindungsdaten, siehe [Datenschutzerklärung](https://tiduzeu.github.io/futterrechner/datenschutz.html).
 
-Die App speichert automatisch auf dem Gerät, auch ohne Export. Die installierte App hat unter Umständen einen anderen Speicher als der Browser. Vorhandene Daten vorher als CSV exportieren und in der App laden.
+> Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung.
 
-## Neue Version
+## Über das Projekt
 
-Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Eine neue Version ist da“. Ihre Daten bleiben erhalten.
+Der Futterrechner ist ein nicht-kommerzielles Familienprojekt von Dr. Gordon Witham: kostenlos, ohne Werbung und ohne Verkauf. Kontakt steht im [Impressum](https://tiduzeu.github.io/futterrechner/impressum.html).
 
-## Dateien
-
-- `index.html`: Oberfläche
-- `rechenkern.js`: Formeln und Bedarfswerte
-- `app.js`: Bedienung
-- `druck.js`: Tagesplan mit PDF, Reiter, Anzeige des 3D-Hundes
-- `speichern.js`: Speichern, CSV, Start
-- `usda-daten.js`: 42 Zutaten aus USDA SR28
-- `pudel-logo-hell.svg`, `pudel-logo-dunkel.svg`: Logo für helle und dunkle Flächen
-- `IMG-20261226-WA0003.jpg`, `IMG-20261226-WA0004.jpg`: Favicon hell und dunkel
-- `impressum.html`, `datenschutz.html`, `recht.css`: Rechtliches. Bei Änderungen an Speicherung, Hosting oder Kontakt die Datenschutzerklärung anpassen
-- `pwa.js`, `sw.js`, `manifest.webmanifest`: Installation, Offline-Betrieb, Updates
-- `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Pudel und ihre Anzeige
-- `hund3d-andere.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde, als Formeln
-- `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
-- `cormorant-garamond.woff2`, `manrope.woff2`: Schriften, SIL Open Font License 1.1
-- `aminos.js`: Aminosäuren aus USDA FoodData Central für Lücken im BLS
-- `selen.js`: Selen für den BLS, aus deutschen Messwerten (Max Rubner-Institut) und USDA FoodData Central
-- `bls-zusatz.js`: Biotin und Vitamin C dazu, gleiche Reihenfolge
+Inspiriert hat ihn „Hannes sein Futterrechner“ auf [dr.ueke.de](https://dr.ueke.de/hunde-ernaehren). Diese App ist eigenständig entwickelt und kein Angebot von dr.ueke.de.
 
 ## Quellen
 
-- Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. Auszug, Einheiten teilweise umgerechnet.
-- USDA National Nutrient Database for Standard Reference, Release 28.
-- U.S. Department of Agriculture, Agricultural Research Service: FoodData Central, SR Legacy (April 2018) und Foundation Foods (Oktober 2026), CC0. Daraus Aminosäuren, die im BLS fehlen, umgerechnet auf den Proteingehalt.
-- Selen: First review on the selenium status in Germany covering the last 50 years and on the selenium content of selected food items. European Journal of Nutrition 62 (2023), doi 10.1007/s00394-022-02990-0, CC BY 4.0. Dazu USDA SR Legacy, CC0. Werte auf den Proteingehalt umgerechnet und ähnlichen Lebensmitteln zugeordnet.
-- Bedarfswerte: FEDIAF Nutritional Guidelines 2024, NRC 2006.
+| Daten | Quelle |
+| --- | --- |
+| Lebensmittel | Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Auszug, Einheiten teilweise umgerechnet |
+| 42 weitere Zutaten | USDA National Nutrient Database for Standard Reference, Release 28 |
+| Aminosäuren, die im BLS fehlen | USDA FoodData Central, SR Legacy (April 2018) und Foundation Foods (Oktober 2026), CC0 |
+| Selen | [First review on the selenium status in Germany](https://doi.org/10.1007/s00394-022-02990-0), European Journal of Nutrition 62 (2023), CC BY 4.0, ergänzt aus USDA SR Legacy, CC0 |
+| Bedarfswerte | FEDIAF Nutritional Guidelines 2024, NRC 2006 |
+| Schriften | Cormorant Garamond und Manrope, [SIL Open Font License 1.1](assets/fonts/OFL.txt) |
 
-Die Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Kein Angebot von dr.ueke.de.
+Ergänzte Aminosäuren und Selenwerte sind auf den Proteingehalt umgerechnet und ähnlichen Lebensmitteln zugeordnet.
+
+## Aufbau
+
+HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt.
+
+```
+index.html            App
+impressum.html        Impressum
+datenschutz.html      Datenschutzerklärung
+manifest.webmanifest  Angaben für die Installation
+sw.js                 Offline-Betrieb und Updates
+assets/
+  css/                base.css für alles, dazu modern.css oder classic.css
+  js/                 Rechenkern, Bedienung, PDF, Sicherung
+  data/               Nährwerte und Ergänzungen zum BLS
+  models/             3D-Modell nach einem Gemälde
+  fonts/ images/      Schriftlizenz, Logo
+```
+
+Schriften, App-Symbole, BLS-Auszug (`bls-daten.js`) und Pudelmodelle (`hund3d-daten.js`) liegen noch auf der obersten Ebene.
+
+Nach jeder Änderung `VERSION` in `sw.js` erhöhen und neue Dateien dort eintragen, sonst erhalten Nutzer das Update nicht.

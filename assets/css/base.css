@@ -1,0 +1,135 @@
+/* Gilt für beide Designs. Farben und Abweichungen stehen in modern.css und classic.css */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.sub{color:var(--sub);font-size:14px}
+.scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.vh,#msgbox:not(.an){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.in{max-width:1160px;margin:auto}
+.note:empty{display:none}
+.head h2,.head h3{margin:0}
+.pick label{flex:1}
+input::-webkit-date-and-time-value{text-align:left}
+button:disabled{opacity:.5;cursor:default}
+.fl input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
+.u span{display:flex;gap:4px}
+.u span select{flex:0 0 78px;padding:4px}
+.chk input{width:22px;min-height:22px;margin:0;flex:none}
+.hits button{display:block;width:100%;text-align:left;background:none;color:var(--ink);font-weight:500;border-radius:0;border-bottom:1px solid var(--line)}
+.hits small{color:var(--sub);font-weight:400}
+#prodbox{position:relative}
+#prodtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prodmenu p{margin:0;padding:8px 14px 4px}
+.hits.kat{max-height:250px}
+.katf{grid-column:1/-1}
+.fnew{margin-bottom:8px}
+.id3:not(:has(canvas:not([hidden]))){grid-template-columns:minmax(0,560px)}
+.id3 .btns{margin:0}
+#parts{list-style:none;padding:0;margin:0;font-size:15px}
+#sginfo{margin:12px 0 0}
+.row small{display:block;color:var(--sub)}
+.row .g{display:flex;align-items:center;gap:6px}
+.row input{flex:1;margin:0;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+.scroll table{min-width:560px}
+.lg{list-style:none;margin:0;padding:0;font-size:14px;flex:1}
+.lg b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{--c:var(--ok)}
+.near,.part{--c:var(--mid)}
+.low,.over{--c:var(--red)}
+.none,.info{--c:var(--none)}
+.n>summary{padding:0;min-height:40px}
+.n .s b,.n em{white-space:nowrap;font-style:normal;font-size:14px;color:var(--c)}
+.n .s b{text-align:right;font-variant-numeric:tabular-nums}
+.n.frei0 .s{grid-template-columns:minmax(0,1fr) auto auto}
+.n .s>span:first-child{overflow-wrap:break-word;hyphens:auto}
+.n.none .bar{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.n.none .bar::after{opacity:.35}
+.n p{font-size:14px;padding:4px 0 10px}
+.ct{max-width:560px}
+.ct div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.ct b{text-align:right}
+.mt u.aus{background:var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+#pq{width:100%;height:300px;display:block}
+#pq text{fill:var(--ink);font-size:13px}
+#pql{font-size:14px;columns:2 260px;padding-left:22px}
+.plan{display:grid;gap:8px 36px}
+.pr{display:grid;grid-template-columns:112px minmax(0,1fr)}
+@media(min-width:560px){.pr{grid-template-columns:150px minmax(0,1fr)}}
+@media(min-width:1000px){.plan{grid-template-columns:minmax(0,1fr) 270px}.plan h3{margin-top:10px}.pr{grid-template-columns:180px minmax(0,1fr)}}
+.pz{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:10px}
+.pz>span:first-child{flex:999 1 170px}
+.pz .g{flex:1 1 100px;display:flex;align-items:center;gap:5px}
+.pz .g input{text-align:right}
+.pz button{flex:0 0 40px}
+.pr>*+*{border-left:1px solid var(--line)}
+.pr+.pr{border-top:1px solid var(--line)}
+.pw{background:var(--soft)}
+.pr small,.pz small{display:block;color:var(--sub);font-weight:400}
+.pr input,.pr select{margin:0}
+.pz button{padding:0;display:grid;place-items:center}
+#prat b{white-space:nowrap}
+#imp ul{margin:4px 0 14px;padding-left:20px}
+#imp .btns{display:grid}
+#msgbox:not(.an) button{display:none}
+@media(forced-colors:active){.bar,.mt,.mt *,.bar i,.ct u,.lg i,.pie svg,#pq,#bowl{forced-color-adjust:none}.tabs button[aria-selected=true]{border-color:Highlight}}
+header .in{display:flex;align-items:center;gap:14px}
+#logo{flex:none;width:108px;height:108px;margin:-10px -8px -10px -12px}
+header .in .titel{margin:0;text-wrap:balance}
+@media(min-width:620px){header .in{gap:24px}#logo{width:138px;height:138px}}
+.wahl.band{padding-block:14px 6px}
+.pick>*{max-width:320px}
+.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.ansicht label{flex:0 1 170px}
+#design{display:inline-flex;align-items:center;gap:10px}
+footer p{margin:0}
+.recht{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:6px}
+.recht a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-underline-offset:3px}
+.ueber{font-size:clamp(20px,2.4vw,24px);margin:0 0 6px}
+.erg .bar{height:10px;margin:14px 0 16px}
+.erg .bar i{border-radius:5px}
+#kf{margin:0 0 10px}
+#kurz{margin:0;padding:12px 0 0;border-top:1px solid var(--line);font-size:15px}
+#hinzubox{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:4px}
+#hinzubox h3{margin-top:18px}
+#rprod p{margin:0;padding:10px 12px}
+.n.part,.n.none{--c:var(--none)}
+.gross>summary{min-height:44px;padding:0}
+.gross>summary h2{margin:0}
+.gross[open]>summary{margin-bottom:12px}
+.tab .in>.gross{border:0}
+#futtermittel,#daten,#ansicht,#rechnen,#grenzen,#quellen{scroll-margin-top:84px}
+h3.kl{font-size:15px;margin:0 0 10px}
+#prat>div{align-items:baseline}
+#prat small{display:block;color:var(--sub);font-size:13px}
+#prat b{font-weight:550}
+#prat .ok b{color:var(--ok)}
+#prat .warn b{color:var(--red);font-weight:650}
+
+/* ---- Kopf ---- */
+.titel{color:inherit;text-decoration:none}
+/* ---- Erklärblase oben rechts in der ersten Karte jedes Reiters ---- */
+.mitinfo{position:relative}.mitinfo>h2:first-of-type{padding-right:44px}
+.hilfe{position:absolute;top:10px;right:10px;width:44px;min-height:44px;height:44px;padding:0;display:grid;place-items:center;background:none;color:inherit;box-shadow:none;border-radius:50%}
+.hilfe .ic{width:24px;height:24px}
+.blase{position:absolute;top:58px;right:14px;z-index:4;width:min(340px,calc(100% - 28px));padding:14px 16px;border-radius:12px;background:var(--blase,var(--bg));color:var(--blaset,var(--ink));border:1px solid var(--edge);box-shadow:0 8px 28px #0005;font-size:15px;line-height:1.5}
+.blase::before{content:"";position:absolute;top:-7px;right:11px;width:12px;height:12px;background:inherit;border:solid var(--edge);border-width:1px 0 0 1px;transform:rotate(45deg)}
+.blase p{margin:0}
+/* ---- Nährstoffe: Umschalter und zuklappbare Gruppen ---- */
+.sicht{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(330px,100%);margin:16px 0 8px;padding:3px;border:0;border-radius:99px;background:var(--line)}
+.sicht legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sicht::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:var(--schalter);transition:transform .2s ease}
+.sicht:has(input[value=status]:checked)::before{transform:translateX(100%)}
+.sicht label{position:relative;display:grid;place-items:center;min-height:34px;padding:0 8px;margin:0;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.sicht input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.sicht label:has(:checked){color:var(--schaltert)}
+.sicht label:has(:focus-visible){outline:2.5px solid var(--ink);outline-offset:2px;border-radius:99px}
+@media(forced-colors:active){.sicht label:has(:checked){outline:2px solid Highlight;border-radius:99px}}
+details.grp{border:0;margin:14px 0 0}.grp>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line);list-style:none}.grp>summary::-webkit-details-marker{display:none}
+.grp>summary h3{margin:0}.grp>summary small{margin-left:auto;font-weight:500;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+/* ---- Impressum und Datenschutz ---- */
+.text .in{max-width:780px}.text h1{margin:0 0 18px;font-size:clamp(30px,7vw,44px);overflow-wrap:break-word}.text h2{font-size:18px;font-weight:650;line-height:1.3;font-family:inherit;letter-spacing:0;margin:28px 0 8px}.text address{font-style:normal;margin:0 0 14px}.text a{color:var(--h,var(--ink));overflow-wrap:anywhere;text-underline-offset:3px}.text ul{padding-left:22px;margin:0 0 14px}.text li{margin:4px 0}
+.zurueck{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
