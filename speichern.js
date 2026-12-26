@@ -1,5 +1,5 @@
 /* ---- Speichern und laden ---- */
-const pick=f=>{const o={id:String(f.id),n:String(f.n||'Zutat').slice(0,120),g:String(f.g||'').slice(0,60),s:String(f.s||'').slice(0,30)};for(const k of VK)if(f[k]!=null&&isFinite(f[k]))o[k]=+f[k];if(f.feed&&typeof f.feed==='object')o.feed=clone(f.feed);return o};
+const pick=f=>{const o={id:String(f.id),n:String(f.n||'Zutat').slice(0,120),g:String(f.g||'').slice(0,60),s:String(f.q||f.s||'').slice(0,40)};for(const k of VK)if(f[k]!=null&&isFinite(f[k]))o[k]=+f[k];if(f.feed&&typeof f.feed==='object')o.feed=clone(f.feed);return o};
 const cleanMods=m=>Object.fromEntries(Object.entries(m||{}).filter(([i,v])=>v&&typeof v==='object').map(([i,v])=>[i,Object.fromEntries(VK.filter(k=>k in v&&(v[k]===null||isFinite(v[k]))).map(k=>[k,v[k]===null?null:+v[k]]))]));
 const inputs=d=>{const{saves,diary,plan,...x}=clone(d);return x};
 act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:[...new Set([...d.rows.map(r=>r.id),...planSum(d.plan).keys()])].map(find).filter(Boolean).map(pick),res:ergebnis(),...(planDa(d.plan)?{plan:clone(d.plan)}:{})});$('calcname').value='';say('Berechnung gespeichert.')});
@@ -8,9 +8,9 @@ function loadCalc(o){
   const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary,plan:o.plan?planFix(clone(o.plan)):d.plan});d.feed=mig(d.feed||{mode:'an'});let n=0;
   for(const f of o.foods||[]){
     const b=raw(f.id);if(!b){const x=pick(f);if(x.feed)x.feed=mig(x.feed);S.own.push(x);continue}
-    const c=pick(find(f.id)),diff=VK.some(k=>(c[k]??null)!==(f[k]??null));if(!diff)continue;n++;
+    const c=pick(find(f.id)),diff=VK.some(k=>(c[k]??null)!==(f[k]??null)&&!altLeer(b,f.s,k,f[k]));if(!diff)continue;n++;
     if(!BASE.has(f.id)){Object.assign(b,Object.fromEntries(VK.map(k=>[k,f[k]??null])));delete S.mods[f.id];continue}
-    const m={};for(const k of VK)if((b[k]??null)!==(f[k]??null))m[k]=f[k]??null;if(Object.keys(m).length)S.mods[f.id]=m;else delete S.mods[f.id]}
+    const m={};for(const k of VK)if((b[k]??null)!==(f[k]??null)&&!altLeer(b,f.s,k,f[k]))m[k]=f[k]??null;if(Object.keys(m).length)S.mods[f.id]=m;else delete S.mods[f.id]}
   say(`„${o.name}“ geladen${o.plan?', mit Tagesplan':''}.${n?` Bei ${n} Zutaten gelten wieder die damals gespeicherten Werte.`:''} Das Alter wird mit dem heutigen Datum gerechnet.`)}
 function loadSet(o){const keep=S.own.filter(f=>!o.own.some(x=>x.id===f.id)&&S.dogs.some(d=>d.rows.some(r=>r.id===f.id)||Object.values(d.diary).some(t=>t.e.some(r=>r.id===f.id))||planSum(d.plan).has(f.id)));S.mods=clone(o.mods);S.own=[...clone(o.own),...keep];norm(S);say(`Zutatenwerte „${o.name}“ geladen. Sie ersetzen die bisherigen Änderungen.`)}
 for(const[i,b]of[['calcname','calcsave'],['setname','setsave']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
@@ -54,7 +54,7 @@ function csvAll(){
   const fr=(id,nr,f,o)=>[id,nr,f.brand,f.name,katOf(f),FM[f.mode]||FM.an,num(f.en),f.enu==='kj'?'kJ':f.enu==='kcal'?'kcal':'',...COMP.flatMap(([k])=>[num(f[k]),f.u?.[k]||'%']),o&&Math.abs(o.nfe-Math.max(0,calcFeed(f).e.nfe))>1e-4?o.nfe:null,num(f.price),num(f.pack),f.note];
   sec('Futter',['Futter-ID','Im Formular von Hund-Nr','Marke','Name','Kategorie','Energieangabe','Energie je 100 g','Energie Einheit',...COMP.flatMap(([,l])=>[l,'Einheit '+l]),'Kohlenhydrate, g (leer = berechnet)','Preis, €','Packung, g','Inhaltsstoffe'],[...S.own.filter(o=>o.feed).map(o=>fr(o.id,null,o.feed,o)),...S.dogs.map((d,i)=>fr('',i+1,d.feed))]);
   const F=[...S.own.filter(o=>!o.feed),...FOODS];
-  sec('Nährwerte',['Zutat-ID','Name','Gruppe','Quelle','Geändert',...NV.map(e=>e[1])],F.map(b=>{const f=find(b.id);return[f.id,f.n,f.g,f.s,S.mods[f.id]?'ja':'',...NV.map(([k])=>f[k])]}));
+  sec('Nährwerte',['Zutat-ID','Name','Gruppe','Quelle','Geändert',...NV.map(e=>e[1])],F.map(b=>{const f=find(b.id);return[f.id,f.n,f.g,f.q||f.s,S.mods[f.id]?'ja':'',...NV.map(([k])=>f[k])]}));
   sec('Berechnungen',['Hund-Nr','Hund','Name','Datum','Bedarf, kcal','Ration, g','Ration, kcal','Daten (nicht ändern)'],S.dogs.flatMap((d,i)=>d.saves.map(o=>[i+1,d.name,o.name,o.date,o.res?.kcal,o.res?.g,o.res?.rk,...chunk(o)])));
   sec('Datensätze',['Name','Datum','Daten (nicht ändern)'],S.sets.map(o=>[o.name,o.date,...chunk(o)]));
   return'\ufeff'+out.map(x=>x.map(cell).join(';')).join('\r\n')+'\r\n';
@@ -101,7 +101,7 @@ function readAll(t){
     S.mods={};S.own=S.own.filter(o=>o.feed);const same=(a,b)=>a===b||a!=null&&b!=null&&Math.abs(a-b)<=1e-9*Math.max(Math.abs(a),Math.abs(b));
     for(const x of rows('Nährwerte')){
       const id=fixId(x.s('Zutat-ID')),b=BASE.get(id);
-      if(b){const m={};for(const[k,l]of NV){const v=x.n(l);if(v!==undefined&&!same(v,b[k]??null))m[k]=v}if(Object.keys(m).length){S.mods[id]=m;nN++}continue}
+      if(b){const m={};for(const[k,l]of NV){const v=x.n(l);if(v!==undefined&&!same(v,b[k]??null)&&!altLeer(b,x.s('Quelle'),k,v))m[k]=v}if(Object.keys(m).length){S.mods[id]=m;nN++}continue}
       if(!x.s('Name'))continue;
       const o={id:id&&!S.own.some(q=>q.id===id)?id:uid(),n:x.s('Name').slice(0,120),g:(x.s('Gruppe')||'Eigene Zutat').slice(0,60),s:(x.s('Quelle')||'eigene Angabe').slice(0,30)};for(const[k,l]of NV){const v=x.n(l);if(v!=null)o[k]=v}
       for(const k of['prot','fat','nfe','fib'])o[k]??=0;if(o.a!=null)o.ret??=o.a;S.own.push(o);nN++}
