@@ -98,11 +98,11 @@ function figures(s,dog){
   // KAB in mmol je 100 g Trockensubstanz, Schwefel aus Methionin (21,5 %) und Cystein (26,5 %)
   const kab=dm>0?(50*g('ca')+82*g('mg')+43*g('na')+26*g('k')-65*g('p')-28*g('cl')-64*((t.met||0)*.215+(t.cys||0)*.265))/dm*100:null;
   return[
-    {n:'EASy, nutzbare essentielle Aminosäuren',v:easy(k=>t[k]||0,dog.need,t.prot),u:' %',min:0,max:40,a:20,b:40,part:gap(...AA12),h:'Anteil am Protein, begrenzt durch die knappste Aminosäure. Ziel über 20 %.'},
+    {n:'EASy, nutzbare essentielle Aminosäuren',v:easy(k=>t[k]||0,dog.need,t.prot),u:' %',min:0,max:40,a:20,b:40,part:gap(...AA12),h:'Anteil am Protein, begrenzt durch die knappste Aminosäure.'},
     {n:'Protein je MJ',v:mj?(t.prot||0)/mj:null,u:' g',min:0,max:30,a:10,b:20,h:'Zur Erhaltung reichen etwa 10 bis 15 g, übliches Futter liegt bei 15 bis 20 g.'},
-    {n:'Calcium zu Phosphor',v:t.p?(t.ca||0)/t.p:null,u:' : 1',min:0,max:3,a:1,b:dog.capMax,part:gap('ca','p'),h:`Ziel 1 bis ${String(dog.capMax).replace('.',',')} zu 1.`},
+    {n:'Calcium zu Phosphor',v:t.p?(t.ca||0)/t.p:null,u:' : 1',min:0,max:3,a:1,b:dog.capMax,part:gap('ca','p'),h:'Die Obergrenze hängt von der Lebensphase ab.'},
     {n:'Harn-pH, geschätzt',v:kab==null?null:kab*.019+6.5,u:'',min:5,max:8,a:6,b:7,part:gap('ca','p','mg','na','k','cl','mc'),h:'Aus der Kationen-Anionen-Bilanz des Futters geschätzt. Eine Messung beim Tierarzt ersetzt das nicht.'},
     {n:'Omega-6 zu Omega-3',v:t.n3>0?(t.n6||0)/t.n3:null,u:' : 1',min:0,max:12,a:2,b:5,part:gap('la','ala'),h:'Richtwert etwa 4 zu 1.'},
     {n:'Pflanzlicher Anteil am Omega-3',v:t.n3>0?Math.min(100,(t.ala||0)/t.n3*100):null,u:' %',min:0,max:100,a:0,b:30,part:gap('ala'),h:'Hunde wandeln pflanzliche Linolensäure nur schlecht in EPA und DHA um.'},
-    {n:'Vitamin E je g Omega-Fettsäuren',v:pu>0?(t.e||0)/1.49/pu:null,u:' mg',min:0,max:2,a:.6,b:2,part:gap('e','la'),h:'Schützt die empfindlichen Fettsäuren. Ziel mindestens 0,6 mg.'}];
+    {n:'Vitamin E je g Omega-Fettsäuren',v:pu>0?(t.e||0)/1.49/pu:null,u:' mg',min:0,max:2,a:.6,b:2,part:gap('e','la'),h:'Schützt die empfindlichen Fettsäuren.'}];
 }
