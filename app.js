@@ -134,7 +134,7 @@ futtermittel(d){
   $('feedinfo').textContent=t;
   $('feednote').textContent=over(f,e)?'Die Bestandteile ergeben mehr als 100 %. Bitte die Angaben prüfen, so ist das Ergebnis unbrauchbar.':[okf?'':wer?'Die Energie beträgt 0 kcal. Für Mineralstoffe und ähnliche Zusätze passt das, bei anderem Futter fehlen Angaben. Speichern geht, eine Tagesmenge lässt sich nicht berechnen.':'Zum Speichern fehlen Marke oder Futtername.',okf||wer?warnFeed(f):''].filter(Boolean).join(' ');
   const alt=feedAlt(f),gleich=!!alt&&feedText(alt.feed)===feedText(f),B=$('feedsave');
-  $('feedadd').disabled=!(okf||wer)||over(f,e);B.disabled=$('feedadd').disabled||gleich;B.classList.toggle('da',gleich);B.innerHTML=gleich?ic('ok')+'Gespeichert':alt?'Änderungen speichern':'Futtermittel speichern'},
+  $('feedadd').disabled=!(okf||wer)||over(f,e);B.disabled=$('feedadd').disabled||gleich;B.classList.toggle('da',gleich);$('feeddel').disabled=!alt;B.innerHTML=gleich?ic('ok')+'Gespeichert':alt?'Änderungen speichern':'Futtermittel speichern'},
 ration(d){
   const w=d.rows.map(r=>find(r.id)).filter(Boolean).map(f=>bad(f)&&`${f.n}: ${bad(f)}.`).filter(Boolean),t=sum.t;$('warn').textContent=w.join(' ');$('warn').hidden=!w.length;
   d.rows.forEach((r,i)=>{const c=$('rk'+i),f=find(r.id);if(c&&f)c.textContent=nf(foodKcal(f)*(+r.g||0)/100)+' kcal'});
@@ -247,6 +247,8 @@ act('scale',()=>{const k=sumRecipe(dog().rows,find).t.kcal;if(k&&need)dog().rows
 $('undo').addEventListener('click',()=>{$('fmsg').textContent='';if(past.length){S=JSON.parse(past.pop());all();say('Rückgängig gemacht.')}});
 $('msgundo').addEventListener('click',()=>{$('undo').click();fokus($('msgzu'))});$('msgzu').addEventListener('click',()=>say(''));
 act('feedadd',()=>{const o=putOwn(dog().feed);if(!dog().rows.some(r=>r.id===o.id))dog().rows.push({id:o.id,g:100});$('addmsg').textContent=o.n+' steht in der Ration.';say(o.n+' steht in der Ration.',true)});
+$('feeddel').addEventListener('click',()=>{const o=feedAlt(dog().feed);if(!o)return;const D=S.dogs.filter(d=>d.rows.some(r=>r.id===o.id)||planSum(d.plan).has(o.id)).map(d=>d.name||'Ohne Namen');
+  frage(`„${o.n}“ löschen?`,`Das gespeicherte Futtermittel wird gelöscht und das Formular geleert.${D.length?` Es wird auch aus Ration und Tagesplan entfernt bei: ${D.join(', ')}.`:''} Gespeicherte Rationen behalten es.`,'Futtermittel löschen',()=>{ownWeg(o.id);dog().feed=feed0();$('fmsg').textContent='';all();say(`„${o.n}“ gelöscht.`,true);fokus($('feednew'))})});
 // Von „Neu von der Packung“ geht es nach dem Hinzufügen zurück zur Ration
 $('feedadd').addEventListener('click',()=>{if(vonRation){vonRation=false;location.hash='ration'}});
 $('feedsave').addEventListener('click',()=>{mark();const t=`„${putOwn(dog().feed).n}“ gespeichert.`;$('fmsg').textContent='';all();say(t);$('msgbox').classList.add('gut');fokus($('feedadd'));setTimeout(()=>{if($('msg').textContent===t)say('')},6000)});
@@ -331,9 +333,11 @@ $('ed').addEventListener('input',e=>{const k=e.target.id.slice(2),b=raw(edId),ow
   if(own){b[k]=v;if(k==='a')b.ret=v;const f=b.feed;if(f){if(k==='kcal'&&v!=null){f.mode=f.enu='kcal';f.en=v}else if(COMP.some(c=>c[0]===k))f[k]=v==null?'':conv(v*iG(k)/uG(f.u[k]||'%',k));if(MACRO.some(c=>c[0]===k)){const x=calcFeed(f).e;b.nfe=Math.max(0,x.nfe);$('e-nfe').value=conv(b.nfe);if(f.mode==='an'){b.kcal=x.kcal;$('e-kcal').value=conv(x.kcal)}}}return}
   const m=S.mods[edId]??={};if(v===(b[k]??null))delete m[k];else m[k]=v;
   e.target.closest('label').className=k in m?'chg':'';if(!Object.keys(m).length)delete S.mods[edId]});
+// Eigenen Eintrag löschen, auch aus Rationen und Tagesplänen
+function ownWeg(id){S.own=S.own.filter(o=>o.id!==id);delete S.mods[id];S.dogs.forEach(d=>{d.rows=d.rows.filter(r=>r.id!==id);for(const m of d.plan.m)m.z=m.z.filter(z=>z.id!==id);d.plan.w=d.plan.w.filter(z=>z.id!==id);planPutz(d.plan)})}
 $('ed').addEventListener('click',e=>{const a=e.target.dataset.ed;if(!a)return;
   if(a==='reset'){delete S.mods[edId];edit(edId);past.pop();return}
-  if(a==='del'){S.own=S.own.filter(o=>o.id!==edId);delete S.mods[edId];S.dogs.forEach(d=>{d.rows=d.rows.filter(r=>r.id!==edId);for(const m of d.plan.m)m.z=m.z.filter(z=>z.id!==edId);d.plan.w=d.plan.w.filter(z=>z.id!==edId);planPutz(d.plan)})}
+  if(a==='del')ownWeg(edId);
   $('ed').close()});
 $('ed').addEventListener('close',()=>{const b=raw(edId);if(b?.feed){const t=b.feed.cat;b.feed.cat='';b.feed.cat=katFix(t);b.g=katOf(b.feed)}all();search();fokus([...document.querySelectorAll('[data-e]')].find(x=>x.dataset.e===edId&&x.offsetParent))});
 // Neue Kategorie mit vorhandener Schreibweise abgleichen
