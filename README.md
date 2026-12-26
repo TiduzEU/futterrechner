@@ -37,6 +37,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
 - `cormorant-garamond.woff2`, `manrope.woff2`: Schriften, SIL Open Font License 1.1
 - `aminos.js`: Aminosäuren aus USDA FoodData Central für Lücken im BLS
+- `selen.js`: Selen für den BLS, aus deutschen Messwerten (Max Rubner-Institut) und USDA FoodData Central
 - `bls-zusatz.js`: Biotin und Vitamin C dazu, gleiche Reihenfolge
 
 ## Quellen
@@ -44,6 +45,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. Auszug, Einheiten teilweise umgerechnet.
 - USDA National Nutrient Database for Standard Reference, Release 28.
 - U.S. Department of Agriculture, Agricultural Research Service: FoodData Central, SR Legacy (April 2018) und Foundation Foods (Oktober 2026), CC0. Daraus Aminosäuren, die im BLS fehlen, umgerechnet auf den Proteingehalt.
+- Selen: First review on the selenium status in Germany covering the last 50 years and on the selenium content of selected food items. European Journal of Nutrition 62 (2023), doi 10.1007/s00394-022-02990-0, CC BY 4.0. Dazu USDA SR Legacy, CC0. Werte auf den Proteingehalt umgerechnet und ähnlichen Lebensmitteln zugeordnet.
 - Bedarfswerte: FEDIAF Nutritional Guidelines 2024, NRC 2006.
 
 Die Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Kein Angebot von dr.ueke.de.
