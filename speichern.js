@@ -2,7 +2,7 @@
 const pick=f=>{const o={id:String(f.id),n:String(f.n||'Zutat').slice(0,120),g:String(f.g||'').slice(0,60),s:String(f.s||'').slice(0,30)};for(const k of VK)if(f[k]!=null&&isFinite(f[k]))o[k]=+f[k];if(f.feed&&typeof f.feed==='object')o.feed=clone(f.feed);return o};
 const cleanMods=m=>Object.fromEntries(Object.entries(m||{}).filter(([i,v])=>v&&typeof v==='object').map(([i,v])=>[i,Object.fromEntries(VK.filter(k=>k in v&&(v[k]===null||isFinite(v[k]))).map(k=>[k,v[k]===null?null:+v[k]]))]));
 const inputs=d=>{const{saves,diary,plan,...x}=clone(d);return x};
-act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:d.rows.map(r=>find(r.id)).filter(Boolean).map(pick),res:last&&clone(last)});$('calcname').value='';say('Berechnung gespeichert.')});
+act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:d.rows.map(r=>find(r.id)).filter(Boolean).map(pick),res:ergebnis()});$('calcname').value='';say('Berechnung gespeichert.')});
 act('setsave',()=>{S.sets.unshift({id:uid(),name:$('setname').value.trim()||'Zutatenwerte '+stamp(),date:stamp(),mods:clone(S.mods),own:clone(S.own)});$('setname').value='';say('Zutatenwerte gespeichert.')});
 function loadCalc(o){
   const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary,plan:d.plan});d.feed=mig(d.feed||{mode:'an'});let n=0;
@@ -13,6 +13,7 @@ function loadCalc(o){
     const m={};for(const k of VK)if((b[k]??null)!==(f[k]??null))m[k]=f[k]??null;if(Object.keys(m).length)S.mods[f.id]=m;else delete S.mods[f.id]}
   say(`„${o.name}“ geladen.${n?` Bei ${n} Zutaten gelten wieder die damals gespeicherten Werte.`:''} Das Alter wird mit dem heutigen Datum gerechnet.`)}
 function loadSet(o){const keep=S.own.filter(f=>!o.own.some(x=>x.id===f.id)&&S.dogs.some(d=>d.rows.some(r=>r.id===f.id)||Object.values(d.diary).some(t=>t.e.some(r=>r.id===f.id))||planSum(d.plan).has(f.id)));S.mods=clone(o.mods);S.own=[...clone(o.own),...keep];norm(S);say(`Zutatenwerte „${o.name}“ geladen. Sie ersetzen die bisherigen Änderungen.`)}
+for(const[i,b]of[['calcname','calcsave'],['setname','setsave']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
 const dated=n=>n+'_'+stamp().replace(' ','_').replace(':','');
 async function toFile(name,data){
   try{if(dl){await dl.save({filename:name,data});return true}
@@ -28,7 +29,7 @@ async function toFile(name,data){
   }catch{}
   say('Die Datei wurde nicht gespeichert. Versuche es noch einmal oder öffne die App in Safari, Chrome oder Firefox.')}
 $('gespeichert').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const i=+b.dataset.i,a=b.dataset.do,o=(a.startsWith('calc')?dog().saves:S.sets)[i];if(!o)return;
-  mark();if(a==='calcload')loadCalc(o);if(a==='setload')loadSet(o);if(a==='calcdel'){dog().saves.splice(i,1);say('Gelöscht. „Rückgängig“ holt es zurück.')}if(a==='setdel'){S.sets.splice(i,1);say('Gelöscht. „Rückgängig“ holt es zurück.')}all()});
+  mark();if(a==='calcload')loadCalc(o);if(a==='setload')loadSet(o);if(a==='calcdel'){dog().saves.splice(i,1);say('Gelöscht.',true)}if(a==='setdel'){S.sets.splice(i,1);say('Gelöscht.',true)}all();if(a.endsWith('del')){const B=document.querySelectorAll(`[data-do="${a}"]`);fokus(B[Math.min(i,B.length-1)]||$(a.slice(0,-3)+'save'))}});
 /* ---- Gesamtdaten als eine CSV mit Abschnitten ---- */
 const NV=[...EDIT.map(([k,l])=>[k,k==='kcal'?'Energie, kcal (leer = berechnet)':l]),...NV0];
 const hk=x=>low(x).replace(/\s*\([^)]*\)/,'').replace(/\s/g,'');
@@ -181,9 +182,9 @@ const istGanz=t=>/(^|\n)"?\[(Hunde|Rationen|Tagesplan|Tagebuch|Futter|Nährwerte
 function importFrage(t){
   const alt=S;let N,m;hinweis='';S=clone(S);
   try{m=importText(t);N=S}catch(e){if(e)console.error(e);N=null}
-  S=alt;const ende=x=>{say(x);$('msg').scrollIntoView({block:'center'})};
-  if(!N)return ende('Diese Datei passt nicht. Erwartet wird eine CSV aus diesem Rechner.');
-  const nimm=(s,x)=>{mark();S=s;all();ende(x)};
+  S=alt;
+  if(!N)return say('Diese Datei passt nicht. Erwartet wird eine CSV aus diesem Rechner.');
+  const nimm=(s,x)=>{mark();S=s;all();say(x)};
   if(!istGanz(t))return nimm(N,m||'Geladen.'); // einzelne Futterliste oder ältere Teildatei: kommt immer nur dazu
   const E=ergaenze(S,N),neu=zaehle(E.neu),an=zaehle(E.anders),fort=zaehle(ergaenze(N,S).neu),li=L=>`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`,nix=!neu.length&&!an.length;
   $('imp').innerHTML=`<h2 id="impt">CSV laden</h2>${nix?'<p>Die Datei enthält nichts Neues und keine Änderungen.</p>':`${neu.length?`<b>Neu in der Datei</b>${li(neu)}`:''}${an.length?`<b>Geändert gegenüber deinen Daten</b>${li(an)}`:''}`}${fort.length?`<b>Steht nur hier in der App</b>${li(fort)}<p class="bad">Beim Überschreiben geht das verloren.</p>`:''}${hinweis?`<p class="sub">${esc(hinweis)}</p>`:''}
@@ -204,6 +205,12 @@ $('prof').addEventListener('change',async e=>{await openProf(e.target.value);say
 $('old').addEventListener('click',async e=>{const k=e.target.dataset.old;if(!k)return;try{const v=await DB.get(k),s=JSON.parse(v.d);if(!valid(s))throw 0;mark();S=norm(s);all();say(`Stand vom ${k.split('|')[1].split('-').reverse().join('.')} wiederhergestellt. „Rückgängig“ holt den vorigen zurück.`)}catch{say('Dieser Stand ließ sich nicht öffnen.')}});
 // Zweites Fenster derselben App: Änderungen übernehmen statt überschreiben
 addEventListener('storage',e=>{if(e.key!==keyOf(PR.cur)||!e.newValue)return;try{const s=JSON.parse(e.newValue);if(valid(s)&&e.newValue!==JSON.stringify(S)){S=norm(s);past=[];all()}}catch{}});
+// Nach weiteren Eingaben würde „Rückgängig“ in der Meldung etwas anderes zurückholen, deshalb ausblenden
+document.addEventListener('input',()=>{if(!$('msgundo').hidden)say('')});
+/* ---- Zahlenfelder ---- */
+document.addEventListener('wheel',e=>{const a=document.activeElement;if(a?.type==='number'&&a===e.target)a.blur()},{passive:true});
+// Firefox richtet sich nach der Sprache der Seite und versteht das Komma selbst
+if((1.5).toLocaleString().includes('.')&&!CSS.supports('-moz-appearance','none'))document.addEventListener('beforeinput',e=>{if(e.data===','&&e.target.type==='number'){e.preventDefault();document.execCommand('insertText',false,'.')}});
 /* ---- Start ---- */
 async function boot(d){let s=d?.S,back='';if(!valid(s))try{s=JSON.parse(localStorage.getItem(keyOf(PR.cur)))}catch{}
   const have=valid(s);S=norm(have?s:start());all();profOut();window.rechnerBereit=true;
