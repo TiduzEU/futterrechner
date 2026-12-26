@@ -82,7 +82,7 @@ const over=(f,e)=>e.nfe<(f.mode==='an'?0:-10);
 function warnFeed(f){const w=[];
   if(calcFeed(f).e.nfe<-.05)w.push('Die Bestandteile ergeben etwas mehr als 100 %. Kohlenhydrate zählen deshalb als 0.');
   if(num(f.h2o)==null&&f.mode==='an')w.push('Feuchte fehlt, gerechnet wird mit 10 %.');
-  if(f.mode==='an'&&(num(f.ash)==null||num(f.fib)==null))w.push('Rohfaser oder Rohasche fehlt und zählt als 0. Kohlenhydrate und Energie fallen dadurch zu hoch aus.');
+  if(f.mode==='an'&&calcFeed(f).e.kcal>0&&(num(f.ash)==null||num(f.fib)==null))w.push('Rohfaser oder Rohasche fehlt und zählt als 0. Kohlenhydrate und Energie fallen dadurch zu hoch aus.');
   const g=([k])=>amt(f,k)*iG(k),hi=[...TR.filter(x=>g(x)>(x[0]==='cho'?5:1)),...MIN.filter(x=>g(x)>45),...FA.filter(x=>g(x)>100)];
   if(hi.length)w.push(`Ungewöhnlich hoch: ${hi.map(x=>x[1]).join(', ')}. Stimmt die Einheit?`);
   if(mac(f,'fat')&&g(['n3'])+g(['n6'])>mac(f,'fat')+.01)w.push('Omega-3 und Omega-6 ergeben zusammen mehr als das Fett.');
@@ -113,16 +113,16 @@ hund(d){
   $('parts').innerHTML=need.parts.map(([t,v],i)=>`<li><span>${esc(t)}</span><b>${v==null?'':(i&&v>0?'+':'')+nf(v,1)}</b></li>`).join('');
   $('dognote').textContent=need.notes.join(' ')},
 futtermittel(d){
-  const f=d.feed,{m,e}=calcFeed(f),okf=e.kcal>0,g=okf&&need?need.kcal/e.kcal*100:0;let t='';
+  const f=d.feed,{m,e}=calcFeed(f),okf=e.kcal>0,wer=[f.brand,f.name].some(x=>String(x||'').trim()),g=okf&&need?need.kcal/e.kcal*100:0;let t='';
   $('f-enl').hidden=f.mode==='an';$('feedg').textContent=g?nf(g)+' g am Tag':'–';
   if(okf)t=`${nf(e.kcal)} kcal je 100 g. Kohlenhydrate ${nf(Math.max(0,e.nfe),1)} %. In der Trockensubstanz: Protein ${nf(m.prot/e.ts*100,1)} %, Fett ${nf(m.fat/e.ts*100,1)} %. `;
   if(g&&f.pack>0)t+=`Eine Packung reicht ${nf(f.pack/g,1)} Tage. `;
   if(g&&f.pack>0&&f.price>0)t+=`Kosten: ${(g/f.pack*f.price).toLocaleString('de-DE',{style:'currency',currency:'EUR'})} am Tag.`;
   if(!need)t+='Für die Tagesmenge fehlen Geburtsdatum oder Gewicht im Reiter „Hund“.';
   $('feedinfo').textContent=t;
-  $('feednote').textContent=over(f,e)?'Die Bestandteile ergeben mehr als 100 %. Bitte die Angaben prüfen, so ist das Ergebnis unbrauchbar.':warnFeed(f);
+  $('feednote').textContent=over(f,e)?'Die Bestandteile ergeben mehr als 100 %. Bitte die Angaben prüfen, so ist das Ergebnis unbrauchbar.':[okf?'':wer?'Die Energie beträgt 0 kcal. Für Mineralstoffe und ähnliche Zusätze passt das, bei anderem Futter fehlen Angaben. Speichern geht, eine Tagesmenge lässt sich nicht berechnen.':'Zum Speichern fehlen Marke oder Futtername.',okf||wer?warnFeed(f):''].filter(Boolean).join(' ');
   const alt=feedAlt(f),gleich=!!alt&&feedText(alt.feed)===feedText(f),B=$('feedsave');
-  $('feedadd').disabled=!okf||over(f,e);B.disabled=$('feedadd').disabled||gleich;B.classList.toggle('da',gleich);B.textContent=gleich?'✓ Gespeichert':alt?'Änderungen speichern':'Futtermittel speichern'},
+  $('feedadd').disabled=!(okf||wer)||over(f,e);B.disabled=$('feedadd').disabled||gleich;B.classList.toggle('da',gleich);B.textContent=gleich?'✓ Gespeichert':alt?'Änderungen speichern':'Futtermittel speichern'},
 ration(d){
   const w=d.rows.map(r=>find(r.id)).filter(Boolean).map(f=>bad(f)&&`${f.n}: ${bad(f)}.`).filter(Boolean),t=sum.t;$('warn').textContent=w.join(' ');$('warn').hidden=!w.length;
   d.rows.forEach((r,i)=>{const c=$('rk'+i),f=find(r.id);if(c&&f)c.textContent=nf(foodKcal(f)*(+r.g||0)/100)+' kcal'});
