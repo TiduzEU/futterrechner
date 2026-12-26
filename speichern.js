@@ -207,6 +207,14 @@ $('old').addEventListener('click',async e=>{const k=e.target.dataset.old;if(!k)r
 addEventListener('storage',e=>{if(e.key!==keyOf(PR.cur)||!e.newValue)return;try{const s=JSON.parse(e.newValue);if(valid(s)&&e.newValue!==JSON.stringify(S)){S=norm(s);past=[];all()}}catch{}});
 // Nach weiteren Eingaben würde „Rückgängig“ in der Meldung etwas anderes zurückholen, deshalb ausblenden
 document.addEventListener('input',()=>{if(!$('msgundo').hidden)say('')});
+/* ---- Helles und dunkles Design ---- */
+// Ohne eigene Wahl gilt die Einstellung des Geräts. Die Wahl bleibt auf diesem Gerät und steht nicht in der CSV.
+{const DM=matchMedia('(prefers-color-scheme:dark)'),W=document.documentElement,B=$('design'),
+  zeig=()=>{const dk=(W.dataset.theme||(DM.matches?'dark':'light'))==='dark',t=dk?'Helles Design einschalten':'Dunkles Design einschalten';B.title=t;B.setAttribute('aria-label',t);
+    B.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${dk?'<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>':'<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"/>'}</svg>`;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#54390a':'#f6bd3b');return dk};
+  if(CSS.supports('color','light-dark(#fff,#000)')){B.hidden=false;zeig();DM.addEventListener('change',zeig);
+    B.addEventListener('click',()=>{W.dataset.theme=zeig()?'light':'dark';zeig();try{localStorage.setItem('futterrechner-design',W.dataset.theme)}catch{}})}}
 /* ---- Zahlenfelder ---- */
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a?.type==='number'&&a===e.target)a.blur()},{passive:true});
 // Firefox richtet sich nach der Sprache der Seite und versteht das Komma selbst
