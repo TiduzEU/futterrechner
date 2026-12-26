@@ -2,16 +2,16 @@
 const pick=f=>{const o={id:String(f.id),n:String(f.n||'Zutat').slice(0,120),g:String(f.g||'').slice(0,60),s:String(f.s||'').slice(0,30)};for(const k of VK)if(f[k]!=null&&isFinite(f[k]))o[k]=+f[k];if(f.feed&&typeof f.feed==='object')o.feed=clone(f.feed);return o};
 const cleanMods=m=>Object.fromEntries(Object.entries(m||{}).filter(([i,v])=>v&&typeof v==='object').map(([i,v])=>[i,Object.fromEntries(VK.filter(k=>k in v&&(v[k]===null||isFinite(v[k]))).map(k=>[k,v[k]===null?null:+v[k]]))]));
 const inputs=d=>{const{saves,diary,plan,...x}=clone(d);return x};
-act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:d.rows.map(r=>find(r.id)).filter(Boolean).map(pick),res:ergebnis()});$('calcname').value='';say('Berechnung gespeichert.')});
+act('calcsave',()=>{const d=dog();d.saves.unshift({id:uid(),name:$('calcname').value.trim()||'Berechnung '+stamp(),date:stamp(),dog:inputs(d),foods:[...new Set([...d.rows.map(r=>r.id),...planSum(d.plan).keys()])].map(find).filter(Boolean).map(pick),res:ergebnis(),...(planDa(d.plan)?{plan:clone(d.plan)}:{})});$('calcname').value='';say('Berechnung gespeichert.')});
 act('setsave',()=>{S.sets.unshift({id:uid(),name:$('setname').value.trim()||'Zutatenwerte '+stamp(),date:stamp(),mods:clone(S.mods),own:clone(S.own)});$('setname').value='';say('Zutatenwerte gespeichert.')});
 function loadCalc(o){
-  const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary,plan:d.plan});d.feed=mig(d.feed||{mode:'an'});let n=0;
+  const d=dog();Object.assign(d,dog0(),clone(o.dog),{saves:d.saves,diary:d.diary,plan:o.plan?planFix(clone(o.plan)):d.plan});d.feed=mig(d.feed||{mode:'an'});let n=0;
   for(const f of o.foods||[]){
     const b=raw(f.id);if(!b){const x=pick(f);if(x.feed)x.feed=mig(x.feed);S.own.push(x);continue}
     const c=pick(find(f.id)),diff=VK.some(k=>(c[k]??null)!==(f[k]??null));if(!diff)continue;n++;
     if(!BASE.has(f.id)){Object.assign(b,Object.fromEntries(VK.map(k=>[k,f[k]??null])));delete S.mods[f.id];continue}
     const m={};for(const k of VK)if((b[k]??null)!==(f[k]??null))m[k]=f[k]??null;if(Object.keys(m).length)S.mods[f.id]=m;else delete S.mods[f.id]}
-  say(`„${o.name}“ geladen.${n?` Bei ${n} Zutaten gelten wieder die damals gespeicherten Werte.`:''} Das Alter wird mit dem heutigen Datum gerechnet.`)}
+  say(`„${o.name}“ geladen${o.plan?', mit Tagesplan':''}.${n?` Bei ${n} Zutaten gelten wieder die damals gespeicherten Werte.`:''} Das Alter wird mit dem heutigen Datum gerechnet.`)}
 function loadSet(o){const keep=S.own.filter(f=>!o.own.some(x=>x.id===f.id)&&S.dogs.some(d=>d.rows.some(r=>r.id===f.id)||Object.values(d.diary).some(t=>t.e.some(r=>r.id===f.id))||planSum(d.plan).has(f.id)));S.mods=clone(o.mods);S.own=[...clone(o.own),...keep];norm(S);say(`Zutatenwerte „${o.name}“ geladen. Sie ersetzen die bisherigen Änderungen.`)}
 for(const[i,b]of[['calcname','calcsave'],['setname','setsave']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
 const dated=n=>n+'_'+stamp().replace(' ','_').replace(':','');
@@ -113,7 +113,7 @@ function readAll(t){
     if(k==='woche'){if(z)p.w.push(z);continue}const i=pn(k)-1;if(!(i>=0&&i<200)){lost++;continue}while(p.m.length<=i)p.m.push({n:'',z:[]});p.m[i].n=(x.s('Bezeichnung')||'').slice(0,40);if(z)p.m[i].z.push(z)}}
   if(P.Tagebuch){if(!P.Hunde)S.dogs.forEach(d=>d.diary={});for(const x of rows('Tagebuch')){const d=dogAt(x),k=dateOf(x.s('Datum')||'');if(!d||!k){lost++;continue}const t=d.diary[k]??={e:[],note:''},no=x.s('Notiz zum Tag');if(no)t.note=no.slice(0,2000);let id=fixId(x.s('Zutat-ID'));const nm=x.s('Zutat')||'';if(!id&&!nm)continue;if(!raw(id))id=[...S.own,...FOODS].find(f=>low(f.n)===low(nm))?.id||id;if(!id){lost++;continue}t.e.push({id,n:nm.slice(0,140),g:x.n('Gramm')??0,m:Math.max(1,MEAL.indexOf(x.s('Mahlzeit')))})}}
   const js=(x,i)=>{try{return unchunk(x.r.slice(i))}catch{lost++;return null}};
-  if(P.Berechnungen){if(!P.Hunde)S.dogs.forEach(d=>d.saves=[]);const i=P.Berechnungen.h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Berechnungen')){const o=js(x,i),d=dogAt(x);if(o?.dog&&d)d.saves.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),dog:o.dog,foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null})}}
+  if(P.Berechnungen){if(!P.Hunde)S.dogs.forEach(d=>d.saves=[]);const i=P.Berechnungen.h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Berechnungen')){const o=js(x,i),d=dogAt(x);if(o?.dog&&d)d.saves.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),dog:o.dog,...(o.plan?{plan:planFix(o.plan)}:{}),foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null})}}
   if(P['Datensätze']){S.sets=[];const i=P['Datensätze'].h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Datensätze')){const o=js(x,i);if(o)S.sets.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),mods:cleanMods(o.mods),own:(o.own||[]).map(pick)})}}
   norm(S);
   hinweis=`${lost?` ${lost} Einträge ließen sich nicht zuordnen.`:''}${err.length?` ${err.length} Felder waren nicht lesbar, zum Beispiel ${err.slice(0,3).join('; ')}.`:''}`.trim();
@@ -157,7 +157,7 @@ function ergaenze(A,B){
     else{for(const k of['n','g'])if(!leer(o[k])&&da[k]!==o[k]){da[k]=o[k];x=true}for(const k of VK)if(o[k]!=null&&!nah(da[k]??null,o[k])){da[k]=o[k];x=true}}
     if(x)plus(anders,art)}
   for(const[i,m]of Object.entries(B.mods)){const a=Z.mods[i];if(!a){Z.mods[i]=m;plus(neu,'wert');continue}let x=false;for(const k in m)if(!(k in a)||!nah(a[k],m[k])){a[k]=m[k];x=true}if(x)plus(anders,'wert')}
-  const rechnung=o=>{const x=clone(o);for(const r of x.dog?.rows||[])r.id=id(r.id);for(const f of x.foods||[])f.id=id(f.id);return x},kern=v=>Array.isArray(v)?v.map(kern):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>v[k]!=null).sort().map(k=>[k,kern(v[k])])):v,gleich=(a,b,K)=>K.every(k=>JSON.stringify(kern(a[k]??null))===JSON.stringify(kern(b[k]??null)));
+  const rechnung=o=>{const x=clone(o);for(const r of x.dog?.rows||[])r.id=id(r.id);for(const f of x.foods||[])f.id=id(f.id);if(x.plan)for(const z of[...x.plan.m.flatMap(r=>r.z),...x.plan.w])z.id=id(z.id);return x},kern=v=>Array.isArray(v)?v.map(kern):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>v[k]!=null).sort().map(k=>[k,kern(v[k])])):v,gleich=(a,b,K)=>K.every(k=>JSON.stringify(kern(a[k]??null))===JSON.stringify(kern(b[k]??null)));
   const liste=(a,b,K,art)=>{for(const o of b){const i=a.findIndex(x=>x.name===o.name&&x.date===o.date);if(i<0){a.push(o);plus(neu,art)}else if(!gleich(a[i],o,K)){a[i]={...o,id:a[i].id};plus(anders,art)}}a.sort((p,q)=>String(q.date).localeCompare(String(p.date)))};
   const weg=new Set;
   for(const d of B.dogs){
@@ -176,7 +176,7 @@ function ergaenze(A,B){
       const rest=(t.e||[]).filter(e=>!nimm(q=>q.id===e.id&&+q.m===+e.m&&nah(+q.g||0,+e.g||0)));
       for(const e of rest){const q=nimm(q=>q.id===e.id&&+q.m===+e.m);if(q){q.g=e.g;plus(anders,'tag')}else{a.e.push(e);plus(neu,'tag')}}a.e.sort((p,q)=>p.m-q.m);
       if(!leer(t.note)&&text(a.note)!==text(t.note)){plus(leer(a.note)?neu:anders,'tag');a.note=t.note}if(!a.e.length&&!a.note)delete da.diary[k]}
-    liste(da.saves,d.saves,['dog','foods','res'],'calc')}
+    liste(da.saves,d.saves,['dog','foods','res','plan'],'calc')}
   for(const s of B.sets)for(const f of s.own||[])f.id=id(f.id);liste(Z.sets,B.sets,['mods','own'],'set');
   return{Z,neu,anders}}
 const zaehle=o=>Object.keys(ARTEN).filter(k=>o[k]).map(k=>`${nf(o[k])} ${ARTEN[k][o[k]===1?0:1]}`);
@@ -214,8 +214,8 @@ document.addEventListener('input',()=>{if(!$('msgundo').hidden)say('')});
 // Ohne eigene Wahl gilt die Einstellung des Geräts. Die Wahl bleibt auf diesem Gerät und steht nicht in der CSV.
 {const DM=matchMedia('(prefers-color-scheme:dark)'),W=document.documentElement,B=$('design'),
   zeig=()=>{const dk=(W.dataset.theme||(DM.matches?'dark':'light'))==='dark',t=dk?'Helles Design einschalten':'Dunkles Design einschalten';B.title=t;B.setAttribute('aria-label',t);
-    B.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${dk?'<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>':'<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"/>'}</svg>`;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#54390a':'#f6bd3b');return dk};
+    B.innerHTML=ic(dk?'sonne':'mond');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#1b332b':'#203c34');return dk};
   if(CSS.supports('color','light-dark(#fff,#000)')){B.hidden=false;zeig();DM.addEventListener('change',zeig);
     B.addEventListener('click',()=>{W.dataset.theme=zeig()?'light':'dark';zeig();try{localStorage.setItem('futterrechner-design',W.dataset.theme)}catch{}})}}
 /* ---- Zahlenfelder ---- */
