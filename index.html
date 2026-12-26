@@ -111,7 +111,7 @@ dialog{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:
 header .in{display:flex;align-items:center;gap:14px}#logo{flex:none;width:108px;height:108px;margin:-10px -8px -10px -12px}header .in h1{margin:0;text-wrap:balance}
 @media(min-width:620px){header .in{gap:24px}#logo{width:138px;height:138px}}
 .wahl.band{padding-block:14px 6px}.pick>*{max-width:320px}
-.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.ansicht label{flex:0 1 170px}#design{display:inline-flex;align-items:center;gap:10px}footer p{margin:0}
+.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.ansicht label{flex:0 1 170px}#design{display:inline-flex;align-items:center;gap:10px}footer p{margin:0}.recht{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:6px}.recht a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-underline-offset:3px}
 /* ---- Aufbau ab 1.16 ---- */
 .ueber{font-size:clamp(20px,2.4vw,24px);margin:0 0 6px}.erg .bar{height:10px;margin:14px 0 16px}.erg .bar i{border-radius:5px}#kf{margin:0 0 10px}#kurz{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);font-size:15px}#kurz li{padding:3px 0}
 #hinzubox{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:4px}#hinzubox h3{margin-top:18px}
@@ -184,7 +184,7 @@ footer.band{padding-block:18px}
 header .in{display:flex;align-items:center;gap:14px}#logo{flex:none;width:108px;height:108px;margin:-10px -8px -10px -12px}header .in h1{margin:0;text-wrap:balance}
 @media(min-width:620px){header .in{gap:24px}#logo{width:138px;height:138px}}
 .wahl.band{padding-block:14px 6px}.pick>*{max-width:320px}
-.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.ansicht label{flex:0 1 170px}#design{display:inline-flex;align-items:center;gap:10px}footer p{margin:0}
+.ansicht{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.ansicht label{flex:0 1 170px}#design{display:inline-flex;align-items:center;gap:10px}footer p{margin:0}.recht{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:6px}.recht a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-underline-offset:3px}
 header.band{padding-block:14px}header.band .in h1{font-size:clamp(25px,7.4vw,32px)}@media(min-width:620px){header.band .in h1{font-size:clamp(32px,4vw,44px)}}
 /* ---- Aufbau ab 1.16 ---- */
 .ueber{font-size:clamp(20px,2.4vw,24px);margin:0 0 6px}.erg .bar{height:10px;margin:14px 0 16px}.erg .bar i{border-radius:5px}#kf{margin:0 0 10px}#kurz{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);font-size:15px}#kurz li{padding:3px 0}
@@ -308,7 +308,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <span id="hitn" class="vh" role="status"></span>
 <div id="update" class="wald" hidden><span>Eine neue Version ist da.</span><button id="updateok">Jetzt laden</button></div>
 <dialog id="ed" aria-labelledby="edt"></dialog><dialog id="frage" aria-labelledby="fraget"></dialog><dialog id="imp" aria-labelledby="impt"></dialog>
-<footer class="band sub"><div class="in"><p>Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Mehr“.</p></div></footer>
+<footer class="band sub"><div class="in"><p>Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Mehr“.</p><nav class="recht" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
 <script src="bls-daten.js"></script>
 <script src="bls-zusatz.js"></script>
 <script src="aminos.js"></script>
