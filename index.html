@@ -62,11 +62,11 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 
 <div class="tab" id="futtermittel" role="tabpanel" aria-labelledby="t-futtermittel"><section class="band"><div class="in">
 <h2>Futtermittel</h2><p>Trage die Energie von der Packung ein. Steht sie nicht drauf, reichen die analytischen Bestandteile. Für unverpacktes Futter kannst du die Werte aus dem Bundeslebensmittelschlüssel (BLS) übernehmen.</p>
-<div class="two fnew"><div><label>Gespeichertes Futtermittel<select id="prod"></select></label><div class="btns"><button id="feednew" class="alt">Neues Futtermittel</button></div></div>
+<div class="two fnew"><div><div id="prodbox"><span class="lb" id="prodlb">Gespeichertes Futtermittel</span><button type="button" id="prod" aria-haspopup="true" aria-expanded="false" aria-labelledby="prodlb prodtxt"><span id="prodtxt"></span></button><div id="prodmenu" class="hits" role="group" aria-labelledby="prodlb" hidden></div></div><div class="btns"><button id="feednew" class="alt">Neues Futtermittel</button></div></div>
 <div><label>Felder aus BLS-Eintrag vorbefüllen<input id="fq" type="search" placeholder="z. B. Rinderherz oder Kürbis gekocht" autocomplete="off"></label><label class="chk"><input type="checkbox" id="fallg"> Auch Brot, Wurst, Süßes, Getränke und Fertiggerichte zeigen</label><div id="fhits" class="hits"></div></div></div>
 <div class="note" id="fmsg" role="status"></div>
 <div class="two"><div>
-<div class="f"><label>Marke<input id="f-brand" maxlength="60"></label><label>Futtername<input id="f-name" maxlength="80"></label><label>Energieangabe<select id="f-mode"><option value="an">fehlt, aus Analyse rechnen</option><option value="kcal">kcal je 100 g</option><option value="kj">kJ je 100 g</option></select></label><label id="f-enl">Energie je 100 g<input id="f-en" type="number" min="0" step="any"></label></div>
+<div class="f"><label>Marke<input id="f-brand" maxlength="60"></label><label>Futtername<input id="f-name" maxlength="80"></label><div class="katf"><label>Kategorie<input id="f-cat" maxlength="60" autocomplete="off" aria-expanded="false" placeholder="ohne Kategorie"></label><div id="kathits" class="hits kat" hidden></div></div><label>Energieangabe<select id="f-mode"><option value="an">fehlt, aus Analyse rechnen</option><option value="kcal">kcal je 100 g</option><option value="kj">kJ je 100 g</option></select></label><label id="f-enl">Energie je 100 g<input id="f-en" type="number" min="0" step="any"></label></div>
 <h3>Analytische Bestandteile</h3><p class="sub">Einheit je Feld wählbar. Beim Wechsel rechnet der Rechner den Wert um, also zuerst die Einheit wählen. Leere Felder zählen als 0. Feuchte ist mit 10 % vorbelegt, das passt zu Trockenfutter. Bei Nassfutter trage den Wert von der Packung ein.</p>
 <div class="f u" id="g0"></div>
 <details><summary>Mineralstoffe</summary><div class="f u" id="g1"></div></details>
@@ -87,7 +87,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 @media(max-width:480px){.n .s{grid-template-columns:minmax(0,112px) minmax(0,1fr) 92px;gap:8px;font-size:14px}.n em{font-size:13px}.row{grid-template-columns:minmax(0,1fr) 88px 60px 40px;gap:8px}.row>span:nth-child(3){display:none}}</style>
 <section class="band" style="background:var(--soft)"><div class="in">
 <h2>Eigene Ration prüfen</h2><p>Für BARF, Gekochtes oder Mischfütterung. Mengen in Gramm am Tag. <span class="sub">Der Startinhalt ist ein Beispiel und keine ausgewogene Ration.</span></p>
-<label>Zutat suchen<input id="q" type="search" placeholder="z. B. Rinderherz oder Kürbis gekocht" autocomplete="off"></label>
+<label>Zutat oder Kategorie suchen<input id="q" type="search" placeholder="z. B. Rinderherz oder Fette" autocomplete="off"></label>
 <label class="chk"><input type="checkbox" id="allg"> Auch Brot, Wurst, Süßes, Getränke und Fertiggerichte zeigen</label>
 <div id="hits" class="hits"></div>
 <div class="btns"><button id="newfood" class="alt">Neue Zutat anlegen</button></div>
@@ -137,19 +137,14 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <div class="tab" id="daten" role="tabpanel" aria-labelledby="t-daten">
 <section class="band" id="speichern"><div class="in"><h2>Deine Daten</h2>
 <p><b id="auto">Wird automatisch auf diesem Gerät gespeichert.</b> Du kannst die App jederzeit schließen, beim nächsten Öffnen ist alles wieder da. Andere Geräte und Nutzer sehen deine Daten nicht.</p>
-<div class="two"><div><h3>Datensatz</h3><p class="sub">Jeder Datensatz hat eigene Hunde, Futter, Tagebücher und Zutatenwerte. So können sich auch mehrere Personen ein Gerät teilen.</p>
-<label>Geöffneter Datensatz<select id="prof"></select></label><label style="margin-top:12px">Name<input id="profname" maxlength="40"></label>
-<div class="btns"><button id="profnew">Neuer Datensatz</button><button id="profdel" class="alt">Datensatz löschen</button></div></div>
-<div><h3>CSV für Sicherung und Gerätewechsel</h3><p class="sub">Enthält den ganzen geöffneten Datensatz und lässt sich in Excel bearbeiten.</p>
-<div class="btns"><button id="csvall">Als CSV exportieren</button></div><p class="sub" id="expinfo"></p>
-<label class="chk"><input type="checkbox" id="csvfull" checked> Auch alle unveränderten Lebensmittel mitnehmen (größere Datei)</label>
-<div class="btns"><label class="fl">CSV laden<input id="file" type="file" accept=".csv,.txt,.json,text/csv,text/comma-separated-values,text/plain,application/json"></label><label class="fl">CSV als neuen Datensatz laden<input id="filenew" type="file" accept=".csv,.txt,text/csv,text/comma-separated-values,text/plain"></label></div>
-<p class="sub">„CSV laden“ ersetzt die enthaltenen Bereiche im geöffneten Datensatz.</p></div></div>
-<h3>Frühere Stände</h3><p class="sub">Die App hebt auf diesem Gerät je Tag den letzten Stand auf, höchstens zehn Tage. Das hilft nach einem Versehen, ersetzt aber keine CSV.</p><div id="old"></div>
+<h3>Sicherung als CSV</h3><p class="sub">Enthält alles: Hunde, Futtermittel, Rationen, Tagebücher, Berechnungen und Nährwerte. Beim Laden kannst du wählen, ob die Datei deine Daten ersetzt oder nur ergänzt.</p>
+<div class="btns"><button id="csvall">CSV exportieren</button><label class="fl">CSV laden<input id="file" type="file" accept=".csv,.txt,.json,text/csv,text/comma-separated-values,text/plain,application/json"></label></div><p class="sub" id="expinfo"></p>
+<div id="profbox" hidden><label>Weiterer Datensatz aus einer früheren Version<select id="prof"></select></label></div>
+<details><summary>Frühere Stände</summary><p class="sub">Die App hebt auf diesem Gerät je Tag den letzten Stand auf, höchstens zehn Tage. Das hilft nach einem Versehen, ersetzt aber keine CSV.</p><div id="old"></div></details>
+<dialog id="imp" aria-labelledby="impt"></dialog>
 </div></section>
 <section class="band" id="gespeichert" style="background:var(--soft)"><div class="in"><div class="two"><div><h2 id="calch">Berechnungen</h2><p class="sub">Hält Hundedaten, Futtermittel, Ration, Ergebnis und Zutatenwerte unter einem Namen fest, zum Vergleichen und Zurückholen.</p><label>Name der Berechnung<input id="calcname" maxlength="60" placeholder="z. B. Winterration"></label><div class="btns"><button id="calcsave">Berechnung speichern</button></div><div id="calcs"></div></div>
-<div><h2>Zutatenwerte</h2><p class="sub">Hält alle geänderten Werte und eigenen Futtermittel unter einem Namen fest.</p><label>Name<input id="setname" maxlength="60" placeholder="z. B. Werte vom Metzger"></label><div class="btns"><button id="setsave">Zutatenwerte speichern</button></div><div id="sets"></div><h3>Zurzeit geändert oder selbst angelegt</h3><div id="mods"></div></div></div>
-<h3>Viele Futtermittel auf einmal</h3><p class="sub">Trage deine Futtermittel in die Vorlage ein und lade sie oben über „CSV laden“.</p><div class="btns"><button id="csvtpl" class="alt">CSV-Vorlage für Futtermittel</button></div>
+<div><h2>Zutatenwerte</h2><p class="sub">Hält alle geänderten Werte und eigenen Futtermittel unter einem Namen fest.</p><label>Name<input id="setname" maxlength="60" placeholder="z. B. Werte vom Metzger"></label><div class="btns"><button id="setsave">Zutatenwerte speichern</button></div><div id="sets"></div><details><summary>Zurzeit geändert oder selbst angelegt (<span id="modn">0</span>)</summary><div id="mods"></div></details></div></div>
 </div></section><style>
 :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
 @supports(color:light-dark(#fff,#000)){:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}}
@@ -163,6 +158,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 40px}.fg .v{float:right}.mt{height:14px;border-radius:7px;background:var(--line);position:relative;margin:14px 0 4px}.mt i{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.6}.mt u{position:absolute;top:-5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ink);border:3px solid var(--soft)}.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
 #pq{width:100%;height:300px;display:block}#pq text{fill:var(--ink);font-size:13px}#pql{font-size:14px;columns:2 260px;padding-left:22px}.scroll table{min-width:560px}</style>
 <style>
+.lb{font-size:14px;font-weight:600}#prodbox{position:relative}#prod{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:4px;padding:8px 12px;font-weight:400;text-align:left;color:var(--ink);background:var(--bg);border:1.5px solid var(--line)}#prod::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}#prod:disabled{opacity:.6}#prodtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#prodmenu,.kat{border:1.5px solid var(--line);margin-top:4px}#prodmenu button{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#prodmenu button span{flex:none;color:var(--sub);font-weight:400}#prodmenu .zur{font-weight:700;background:var(--soft)}#prodmenu p{margin:0;padding:8px 14px 4px}.hits.kat{max-height:250px}.katf{grid-column:1/-1}#imp ul{margin:4px 0 14px;padding-left:20px}#imp .btns{display:grid}
 .fnew{margin-bottom:8px}.fnew .btns{margin:12px 0}.fnew .hits{background:var(--soft)}header.hero{padding-block:clamp(16px,3vw,28px) 14px}header.hero h1{font-size:clamp(26px,4vw,40px);margin-bottom:12px}.pick{display:flex;gap:12px;align-items:end;max-width:460px}.pick label{flex:1}
 .tabs{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;background:var(--sun);padding:0 max(5vw - 14px,2px);border-bottom:2px solid var(--ink);scrollbar-width:none}.tabs button{background:none;color:var(--ink);border-radius:0;padding:10px 14px;flex:none;border-bottom:4px solid transparent}.tabs button[aria-selected=true]{border-color:var(--red);font-weight:800}
 @media(max-width:420px){.tabs button{padding:10px 9px;font-size:15px}}
@@ -173,7 +169,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 </main>
 <div id="update" hidden style="position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:560px;margin:auto"><span>Eine neue Version ist da.</span><button id="updateok" style="background:var(--bg);color:var(--ink)">Jetzt laden</button></div>
 <dialog id="ed" aria-labelledby="edt"></dialog>
-<footer class="band sub" style="padding-block:18px"><div class="in">Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Daten“.</div></footer>
+<footer class="band sub" style="padding-block:18px"><div class="in">Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Ration“.</div></footer>
 <script src="hund3d-daten.js"></script>
 <script src="hund3d-andere.js"></script>
 <script src="hund3d.js"></script>

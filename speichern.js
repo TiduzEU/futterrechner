@@ -13,7 +13,6 @@ function loadCalc(o){
     const m={};for(const k of VK)if((b[k]??null)!==(f[k]??null))m[k]=f[k]??null;if(Object.keys(m).length)S.mods[f.id]=m;else delete S.mods[f.id]}
   say(`„${o.name}“ geladen.${n?` Bei ${n} Zutaten gelten wieder die damals gespeicherten Werte.`:''} Das Alter wird mit dem heutigen Datum gerechnet.`)}
 function loadSet(o){const keep=S.own.filter(f=>!o.own.some(x=>x.id===f.id)&&S.dogs.some(d=>d.rows.some(r=>r.id===f.id)||Object.values(d.diary).some(t=>t.e.some(r=>r.id===f.id))));S.mods=clone(o.mods);S.own=[...clone(o.own),...keep];norm(S);say(`Zutatenwerte „${o.name}“ geladen. Sie ersetzen die bisherigen Änderungen.`)}
-const fn=s=>String(s).replace(/[^\p{L}\d._-]+/gu,'_').slice(0,50);
 const dated=n=>n+'_'+stamp().replace(' ','_').replace(':','');
 async function toFile(name,data){
   try{if(dl){await dl.save({filename:name,data});return true}
@@ -41,14 +40,14 @@ const optT=(id,v)=>[...$(id).options].find(o=>o.value===String(v??''))?.textCont
 const chunk=o=>(JSON.stringify(o).match(/[^]{1,30000}/g)||[]).map(x=>'~'+x+'~'); // Excel fasst höchstens 32767 Zeichen je Zelle
 const unchunk=a=>JSON.parse(a.filter(Boolean).map(x=>x.replace(/^~|~$/g,'')).join(''));
 const FM={an:'aus Analyse',kcal:'kcal',kj:'kJ'};
-function csvAll(allFoods){
+function csvAll(){
   const out=[['Futterrechner Gesamtdaten','Version 1',stamp(),prof().name]],sec=(n,h,rows)=>{out.push([],['['+n+']'],h,...rows)};
   sec('Hunde',['Hund-Nr','Geöffnet','Name','Geburtsdatum',...Object.values(DNUM),...Object.values(SELF)],S.dogs.map((d,i)=>[i+1,i===S.cur?'ja':'',d.name,d.birth,...Object.keys(DNUM).map(k=>num(d[k])),...Object.keys(SELF).map(k=>optT('d-'+k,d[k]))]));
   sec('Rationen',['Hund-Nr','Hund','Zutat-ID','Zutat','Gramm am Tag'],S.dogs.flatMap((d,i)=>d.rows.map(x=>[i+1,d.name,x.id,find(x.id)?.n,num(x.g)])));
   sec('Tagebuch',['Hund-Nr','Hund','Datum','Mahlzeit','Zutat-ID','Zutat','Gramm','Notiz zum Tag'],S.dogs.flatMap((d,i)=>Object.keys(d.diary).sort().flatMap(k=>{const t=dayOf(d,k);return[...t.e.map(x=>[i+1,d.name,k,MEAL[x.m]||MEAL[1],x.id,find(x.id)?.n||x.n,num(x.g),'']),...(t.note?[[i+1,d.name,k,'','','',null,t.note]]:[])]})));
-  const fr=(id,nr,f,o)=>[id,nr,f.brand,f.name,FM[f.mode]||FM.an,num(f.en),f.enu==='kj'?'kJ':f.enu==='kcal'?'kcal':'',...COMP.flatMap(([k])=>[num(f[k]),f.u?.[k]||'%']),o&&Math.abs(o.nfe-Math.max(0,calcFeed(f).e.nfe))>1e-4?o.nfe:null,num(f.price),num(f.pack),f.note];
-  sec('Futter',['Futter-ID','Im Formular von Hund-Nr','Marke','Name','Energieangabe','Energie je 100 g','Energie Einheit',...COMP.flatMap(([,l])=>[l,'Einheit '+l]),'Kohlenhydrate, g (leer = berechnet)','Preis, €','Packung, g','Inhaltsstoffe'],[...S.own.filter(o=>o.feed).map(o=>fr(o.id,null,o.feed,o)),...S.dogs.map((d,i)=>fr('',i+1,d.feed))]);
-  const F=[...S.own.filter(o=>!o.feed),...(allFoods?FOODS:FOODS.filter(f=>S.mods[f.id]))];
+  const fr=(id,nr,f,o)=>[id,nr,f.brand,f.name,katOf(f),FM[f.mode]||FM.an,num(f.en),f.enu==='kj'?'kJ':f.enu==='kcal'?'kcal':'',...COMP.flatMap(([k])=>[num(f[k]),f.u?.[k]||'%']),o&&Math.abs(o.nfe-Math.max(0,calcFeed(f).e.nfe))>1e-4?o.nfe:null,num(f.price),num(f.pack),f.note];
+  sec('Futter',['Futter-ID','Im Formular von Hund-Nr','Marke','Name','Kategorie','Energieangabe','Energie je 100 g','Energie Einheit',...COMP.flatMap(([,l])=>[l,'Einheit '+l]),'Kohlenhydrate, g (leer = berechnet)','Preis, €','Packung, g','Inhaltsstoffe'],[...S.own.filter(o=>o.feed).map(o=>fr(o.id,null,o.feed,o)),...S.dogs.map((d,i)=>fr('',i+1,d.feed))]);
+  const F=[...S.own.filter(o=>!o.feed),...FOODS];
   sec('Nährwerte',['Zutat-ID','Name','Gruppe','Quelle','Geändert',...NV.map(e=>e[1])],F.map(b=>{const f=find(b.id);return[f.id,f.n,f.g,f.s,S.mods[f.id]?'ja':'',...NV.map(([k])=>f[k])]}));
   sec('Berechnungen',['Hund-Nr','Hund','Name','Datum','Bedarf, kcal','Ration, g','Ration, kcal','Daten (nicht ändern)'],S.dogs.flatMap((d,i)=>d.saves.map(o=>[i+1,d.name,o.name,o.date,o.res?.kcal,o.res?.g,o.res?.rk,...chunk(o)])));
   sec('Datensätze',['Name','Datum','Daten (nicht ändern)'],S.sets.map(o=>[o.name,o.date,...chunk(o)]));
@@ -60,7 +59,7 @@ function readAll(t){
   const hl=(t.match(/(?:^|\n)"?\[[^\]\n]+\]"?[;,\t]*\r?\n([^\n]*)/)||[])[1]||'',D=[';','\t',','].sort((a,b)=>hl.split(b).length-hl.split(a).length)[0];
   const P={};let c=null;
   for(const r of csv(t,D)){const m=r[0].match(SECT);if(m){c=P[m[1]]={h:null,r:[]};continue}if(!c||!r.some(Boolean))continue;if(!c.h)c.h=r.map(hk);else c.r.push(r.map(unq))}
-  const err=[],rows=n=>(P[n]?.r||[]).map(r=>({r,s:l=>{const i=P[n].h.indexOf(hk(l));return i<0?undefined:r[i]??''},n(l){const v=this.s(l);if(v===undefined)return undefined;if(v==='')return null;const x=pn(v);if(isNaN(x)){err.push(`${n}, ${l}: „${v.slice(0,20)}“`);return undefined}return x}}));
+  const err=[],spalte=new Map,sp=(n,l)=>{const k=n+'|'+l;let i=spalte.get(k);if(i===undefined)spalte.set(k,i=P[n].h.indexOf(hk(l)));return i},rows=n=>(P[n]?.r||[]).map(r=>({r,s:l=>{const i=sp(n,l);return i<0?undefined:r[i]??''},n(l){const v=this.s(l);if(v===undefined)return undefined;if(v==='')return null;const x=pn(v);if(isNaN(x)){err.push(`${n}, ${l}: „${v.slice(0,20)}“`);return undefined}return x}}));
   if(!Object.keys(P).length)throw 0;
   const fixId=i=>i&&!BASE.has(i)&&/^\d{4}$/.test(i)&&BASE.has('0'+i)?'0'+i:i; // Excel streicht führende Nullen
   if(P.Hunde){
@@ -73,7 +72,7 @@ function readAll(t){
       for(const[k,l]of Object.entries(SELF)){let v=x.s(l);if(!v)continue;if(k==='rasse'&&low(v)==='königspudel')v='Großpudel';const p=[...$('d-'+k).options].find(q=>hk(q.textContent)===hk(v)||q.value===v||low(q.textContent)===low(v));if(p)o[k]=p.value;else err.push(`Hunde, ${l}: „${v.slice(0,20)}“`)}
       // „aktiv (130)“ und „jung, aktiv (140)“ eindeutig über den ganzen Text
       const nv=x.s(SELF.nrcf);if(nv){const p=[...$('d-nrcf').options].find(q=>low(q.textContent)===low(nv));if(p)o.nrcf=p.value}
-      if(!x.s('Farbe'))o.farbe=farbe0(o.rasse);
+      if(!x.s('Farbe'))o.farbe=was?.rasse===o.rasse?was.farbe:farbe0(o.rasse);
       if(x.s('Geöffnet')==='ja')S.cur=i;
       if(!P.Rationen)o.rows=was?.rows||[];if(!P.Futter&&was)o.feed=was.feed;if(!P.Berechnungen&&was)o.saves=was.saves;if(!P.Tagebuch&&was)o.diary=was.diary;return o});
   }
@@ -83,6 +82,7 @@ function readAll(t){
     S.own=S.own.filter(o=>!o.feed);
     for(const x of rows('Futter')){
       const f={mode:'an',u:{},brand:(x.s('Marke')||'').slice(0,60),name:(x.s('Name')||'').slice(0,80),note:(x.s('Inhaltsstoffe')||'').slice(0,4000)};
+      const ka=x.s('Kategorie');if(ka!==undefined)f.cat=katFix(ka);
       const mo=low(x.s('Energieangabe')||'');f.mode=mo==='kcal'?'kcal':mo==='kj'?'kj':'an';f.en=x.n('Energie je 100 g')??'';const eu=low(x.s('Energie Einheit')||'');f.enu=eu==='kj'?'kj':eu==='kcal'?'kcal':f.mode==='an'?undefined:f.mode;
       if(f.mode!=='an'&&f.enu!==f.mode){if(f.en!=='')f.en=conv(f.mode==='kj'?f.en*KJ:f.en/KJ);f.enu=f.mode}
       for(const[k,l]of COMP){const v=x.n(l);if(v!=null)f[k]=v;const u=x.s('Einheit '+l);if(!u)continue;const p=units(k).find(q=>low(q)===low(u).replace('μ','µ'));if(p)f.u[k]=p;else err.push(`Futter, Einheit ${l}: „${u.slice(0,20)}“`)}
@@ -107,12 +107,12 @@ function readAll(t){
   if(P.Berechnungen){if(!P.Hunde)S.dogs.forEach(d=>d.saves=[]);const i=P.Berechnungen.h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Berechnungen')){const o=js(x,i),d=dogAt(x);if(o?.dog&&d)d.saves.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),dog:o.dog,foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null})}}
   if(P['Datensätze']){S.sets=[];const i=P['Datensätze'].h.findIndex(q=>q.startsWith('daten'));for(const x of rows('Datensätze')){const o=js(x,i);if(o)S.sets.push({id:uid(),name:String(x.s('Name')||o.name).slice(0,60),date:String(o.date||''),mods:cleanMods(o.mods),own:(o.own||[]).map(pick)})}}
   norm(S);
-  return`Geladen: ${[P.Hunde&&'Hunde: '+S.dogs.length,P.Futter&&'Futter: '+nF,P['Nährwerte']&&'geänderte oder eigene Zutaten: '+nN,...['Rationen','Tagebuch','Berechnungen','Datensätze'].filter(n=>P[n])].filter(Boolean).join(', ')}.${lost?` ${lost} Einträge ließen sich nicht zuordnen.`:''}${err.length?` ${err.length} Felder waren nicht lesbar, zum Beispiel ${err.slice(0,3).join('; ')}.`:''} „Rückgängig“ stellt den vorherigen Stand wieder her.`;
+  hinweis=`${lost?` ${lost} Einträge ließen sich nicht zuordnen.`:''}${err.length?` ${err.length} Felder waren nicht lesbar, zum Beispiel ${err.slice(0,3).join('; ')}.`:''}`.trim();
+  return`Geladen: ${[P.Hunde&&'Hunde: '+S.dogs.length,P.Futter&&'Futter: '+nF,P['Nährwerte']&&'geänderte oder eigene Zutaten: '+nN,...['Rationen','Tagebuch','Berechnungen','Datensätze'].filter(n=>P[n])].filter(Boolean).join(', ')}.${hinweis&&' '+hinweis} „Rückgängig“ stellt den vorherigen Stand wieder her.`;
 }
-$('csvall').addEventListener('click',async()=>{if(await toFile(dated('Futterrechner_'+fn(prof().name))+'.csv',csvAll($('csvfull').checked))){prof().exp=stamp();saveP();expOut()}});
+$('csvall').addEventListener('click',async()=>{if(await toFile(dated('Futterrechner_Sicherung')+'.csv',csvAll())){prof().exp=stamp();saveP();expOut()}});
 const CSV=['Marke','Name',...MACRO.map(m=>m[1]+', %'),'kcal je 100 g',...MICRO.map(([k,l])=>l+', '+OLDU(k)),'Preis, €','Packung, g','Inhaltsstoffe'],CK=['brand','name',...MACRO.map(m=>m[0]),'en',...MICRO.map(m=>m[0]),'price','pack','note'];
 function csv(t,D=';'){const R=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&!c.trim()){q=true;c=''}else if(x===D||x==='\n'){R[R.length-1].push(c.trim());c='';if(x==='\n')R.push([])}else if(x!=='\r')c+=x}R[R.length-1].push(c.trim());return R}
-$('csvtpl').addEventListener('click',()=>toFile('Futtermittel_Vorlage.csv','\ufeff'+CSV.join(';')+'\n'));
 function importText(t){
   t=t.replace(/^\ufeff/,'').trim();if(!t)throw 0;
   if(/(^|\n)"?\[(Hunde|Rationen|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]/.test(t))return readAll(t);
@@ -125,23 +125,73 @@ function importText(t){
   if(j.typ==='zutaten'){const x={id:uid(),name:String(o.name||'Datensatz').slice(0,60),date:String(o.date||stamp()),mods:cleanMods(o.mods),own:(o.own||[]).map(pick)};S.sets.unshift(x);loadSet(x);return}
   if(j.typ==='berechnung'&&o.dog){const x={id:uid(),name:String(o.name||'Berechnung').slice(0,60),date:String(o.date||stamp()),dog:o.dog,foods:(o.foods||[]).map(pick),res:o.res?.nut?o.res:null};let i=S.dogs.findIndex(d=>d.name===o.dog.name);if(i<0){S.dogs.push({...dog0(),name:String(o.dog.name||'Hund')});i=S.dogs.length-1}S.cur=i;dog().saves.unshift(x);loadCalc(x);return}
   throw 0}
-function tryImport(t){const b=JSON.stringify(S);mark();try{const m=importText(t);all();if(m)say(m)}catch(e){if(e)console.error(e);S=JSON.parse(b);past.pop();all();say('Diese Datei passt nicht. Erwartet wird eine CSV aus diesem Rechner oder die Futtermittelvorlage.');$('msg').scrollIntoView({block:'center'});return false}$('msg').scrollIntoView({block:'center'});return true}
+/* ---- Laden: überschreiben oder nur ergänzen ---- */
+const ARTEN={hund:['Hund','Hunde'],futter:['Futtermittel','Futtermittel'],zutat:['eigene Zutat','eigene Zutaten'],wert:['Lebensmittel mit eigenen Werten','Lebensmittel mit eigenen Werten'],ration:['Zutat in einer Ration','Zutaten in Rationen'],tag:['Tagebucheintrag','Tagebucheinträge'],calc:['Berechnung','Berechnungen'],set:['Stand der Zutatenwerte','Stände der Zutatenwerte']};
+const nah=(a,b)=>a===b||a!=null&&b!=null&&Math.abs(a-b)<=1e-6*Math.max(Math.abs(a),Math.abs(b)),leer=v=>v==null||String(v).trim()==='',text=v=>String(v??'').replace(/\r/g,'').trim();
+// Übernimmt nur nicht leere Angaben. Rückgabe: Hat sich etwas geändert?
+function mischFutter(a,b){let neu=false;
+  for(const k of['brand','name','note'])if(!leer(b[k])&&text(a[k])!==text(b[k])){a[k]=b[k];neu=true}
+  if(!leer(b.cat)&&tief(a.cat)!==tief(b.cat)){a.cat=b.cat;neu=true}
+  for(const k of['price','pack'])if(num(b[k])!=null&&!nah(num(a[k]),num(b[k]))){a[k]=num(b[k]);neu=true}
+  a.u??={};for(const[k]of COMP)if(num(b[k])!=null&&(num(a[k])==null||!nah(amt(a,k),amt(b,k)))){a[k]=num(b[k]);a.u[k]=b.u?.[k]||'%';neu=true}
+  if(b.mode&&b.mode!=='an'&&num(b.en)!=null&&(a.mode!==b.mode||!nah(num(a.en),num(b.en)))){a.mode=a.enu=b.mode;a.en=num(b.en);neu=true}
+  return neu}
+const eigenKh=o=>Math.abs(o.nfe-Math.max(0,calcFeed(o.feed).e.nfe))>1e-4?o.nfe:null;
+/* Ergänzt A um alles, was in B neu oder anders ist. Aus A wird nie etwas gelöscht. */
+function ergaenze(A,B){
+  const Z=clone(A);B=clone(B);const neu={},anders={},plus=(o,k)=>o[k]=(o[k]||0)+1,ids=new Map,id=i=>ids.get(i)||i;
+  for(const o of B.own){
+    const n=o.feed?full1(o.feed):o.n,da=Z.own.find(x=>x.id===o.id&&!x.feed===!o.feed)||Z.own.find(x=>!x.feed===!o.feed&&tief(x.feed?full1(x.feed):x.n)===tief(n)),art=o.feed?'futter':'zutat';
+    if(!da){if(Z.own.some(x=>x.id===o.id)){const i=uid();ids.set(o.id,i);o.id=i}Z.own.push(o);plus(neu,art);continue}
+    ids.set(o.id,da.id);let x=false;
+    if(o.feed){const f=clone(da.feed),kh=eigenKh(o),kh0=eigenKh(da);x=mischFutter(f,o.feed)||kh!=null&&!nah(kh,da.nfe);if(x){const L=MICRO.filter(([k])=>da[k]===null&&num(f[k])==null),n=feedFood(f,da.id);for(const[k]of L)n[k]=null;if((kh??kh0)!=null)n.nfe=kh??kh0;Z.own[Z.own.indexOf(da)]=n}}
+    else{for(const k of['n','g'])if(!leer(o[k])&&da[k]!==o[k]){da[k]=o[k];x=true}for(const k of VK)if(o[k]!=null&&!nah(da[k]??null,o[k])){da[k]=o[k];x=true}}
+    if(x)plus(anders,art)}
+  for(const[i,m]of Object.entries(B.mods)){const a=Z.mods[i];if(!a){Z.mods[i]=m;plus(neu,'wert');continue}let x=false;for(const k in m)if(!(k in a)||!nah(a[k],m[k])){a[k]=m[k];x=true}if(x)plus(anders,'wert')}
+  const rechnung=o=>{const x=clone(o);for(const r of x.dog?.rows||[])r.id=id(r.id);for(const f of x.foods||[])f.id=id(f.id);return x},kern=v=>Array.isArray(v)?v.map(kern):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>v[k]!=null).sort().map(k=>[k,kern(v[k])])):v,gleich=(a,b,K)=>K.every(k=>JSON.stringify(kern(a[k]??null))===JSON.stringify(kern(b[k]??null)));
+  const liste=(a,b,K,art)=>{for(const o of b){const i=a.findIndex(x=>x.name===o.name&&x.date===o.date);if(i<0){a.push(o);plus(neu,art)}else if(!gleich(a[i],o,K)){a[i]={...o,id:a[i].id};plus(anders,art)}}a.sort((p,q)=>String(q.date).localeCompare(String(p.date)))};
+  const weg=new Set;
+  for(const d of B.dogs){
+    for(const r of d.rows)r.id=id(r.id);for(const t of Object.values(d.diary))for(const e of t.e||[])e.id=id(e.id);d.saves=d.saves.map(rechnung);
+    const da=Z.dogs.find(x=>!weg.has(x)&&tief(x.name)===tief(d.name));if(!da){weg.add(d);Z.dogs.push(d);plus(neu,'hund');continue}weg.add(da);let x=false;
+    for(const k of DF)if(k!=='name'&&!leer(d[k])&&text(da[k])!==text(d[k])){da[k]=d[k];x=true}
+    // Das Formular ist nur Arbeitsfläche: bei gleichem Futter abgleichen, ein leeres füllen
+    if(blank(da.feed)&&!blank(d.feed)&&leer(da.feed.name)){da.feed=d.feed;x=true}else if(tief(full1(da.feed))===tief(full1(d.feed))&&mischFutter(da.feed,d.feed))x=true;
+    if(x)plus(anders,'hund');
+    for(const r of d.rows){const a=da.rows.find(q=>q.id===r.id);if(!a){da.rows.push(r);plus(neu,'ration')}else if(!nah(+a.g||0,+r.g||0)){a.g=r.g;plus(anders,'ration')}}
+    for(const[k,t]of Object.entries(d.diary)){const a=da.diary[k]??={e:[],note:''},frei=[...a.e];const nimm=f=>{const i=frei.findIndex(f);return i<0?null:frei.splice(i,1)[0]};
+      const rest=(t.e||[]).filter(e=>!nimm(q=>q.id===e.id&&+q.m===+e.m&&nah(+q.g||0,+e.g||0)));
+      for(const e of rest){const q=nimm(q=>q.id===e.id&&+q.m===+e.m);if(q){q.g=e.g;plus(anders,'tag')}else{a.e.push(e);plus(neu,'tag')}}a.e.sort((p,q)=>p.m-q.m);
+      if(!leer(t.note)&&text(a.note)!==text(t.note)){plus(leer(a.note)?neu:anders,'tag');a.note=t.note}if(!a.e.length&&!a.note)delete da.diary[k]}
+    liste(da.saves,d.saves,['dog','foods','res'],'calc')}
+  for(const s of B.sets)for(const f of s.own||[])f.id=id(f.id);liste(Z.sets,B.sets,['mods','own'],'set');
+  return{Z,neu,anders}}
+const zaehle=o=>Object.keys(ARTEN).filter(k=>o[k]).map(k=>`${nf(o[k])} ${ARTEN[k][o[k]===1?0:1]}`);
+let hinweis='';
+const istGanz=t=>/(^|\n)"?\[(Hunde|Rationen|Tagebuch|Futter|Nährwerte|Berechnungen|Datensätze)\]/.test(t)||/"typ"\s*:\s*"alles"/.test(t);
+function importFrage(t){
+  const alt=S;let N,m;hinweis='';S=clone(S);
+  try{m=importText(t);N=S}catch(e){if(e)console.error(e);N=null}
+  S=alt;const ende=x=>{say(x);$('msg').scrollIntoView({block:'center'})};
+  if(!N)return ende('Diese Datei passt nicht. Erwartet wird eine CSV aus diesem Rechner.');
+  const nimm=(s,x)=>{mark();S=s;all();ende(x)};
+  if(!istGanz(t))return nimm(N,m||'Geladen.'); // einzelne Futterliste oder ältere Teildatei: kommt immer nur dazu
+  const E=ergaenze(S,N),neu=zaehle(E.neu),an=zaehle(E.anders),fort=zaehle(ergaenze(N,S).neu),li=L=>`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`,nix=!neu.length&&!an.length;
+  $('imp').innerHTML=`<h2 id="impt">CSV laden</h2>${nix?'<p>Die Datei enthält nichts Neues und keine Änderungen.</p>':`${neu.length?`<b>Neu in der Datei</b>${li(neu)}`:''}${an.length?`<b>Geändert gegenüber deinen Daten</b>${li(an)}`:''}`}${fort.length?`<b>Steht nur hier in der App</b>${li(fort)}<p class="bad">Beim Überschreiben geht das verloren.</p>`:''}${hinweis?`<p class="sub">${esc(hinweis)}</p>`:''}
+    <div class="btns"><button data-imp="plus"${nix?' disabled':''}>Nur ergänzen: Neues und Geändertes übernehmen</button><button data-imp="neu" class="alt">Alles überschreiben</button><button data-imp="" class="alt">Abbrechen</button></div>`;
+  $('imp').onclick=e=>{const a=e.target.closest('[data-imp]')?.dataset.imp;if(a==null)return;$('imp').close();
+    if(a==='neu')nimm(N,m);
+    if(a==='plus'){const s=norm(E.Z);s.view=S.view;nimm(s,`Ergänzt. ${[neu.length?'Neu: '+neu.join(', '):'',an.length?'Geändert: '+an.join(', '):''].filter(Boolean).join('. ')}.${hinweis?' '+hinweis:''} „Rückgängig“ stellt den vorherigen Stand wieder her.`)}};
+  $('imp').showModal()}
 const readFile=async f=>{const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}}; // Excel speichert oft als ANSI
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)tryImport(await readFile(f));e.target.value=''});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f){say('Die Datei wird gelesen …');await new Promise(r=>setTimeout(r,40));importFrage(await readFile(f));if($('msg').textContent.startsWith('Die Datei wird'))say('')}e.target.value=''});
 /* ---- Datensätze ---- */
-function profOut(){$('prof').innerHTML=PR.list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('prof').value=PR.cur;if(document.activeElement!==$('profname'))$('profname').value=prof().name;$('profdel').disabled=PR.list.length<2;$('profdel').textContent='Datensatz löschen';sure=false;oldOut();expOut()}
+// Nur noch sichtbar, wenn aus früheren Versionen mehrere Datensätze vorhanden sind
+function profOut(){$('prof').innerHTML=PR.list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('prof').value=PR.cur;$('profbox').hidden=PR.list.length<2;oldOut();expOut()}
 function expOut(){const x=prof().exp;$('expinfo').textContent=x?`Letzter Export: ${x.slice(0,10).split('-').reverse().join('.')} um ${x.slice(11)} Uhr.`:'Noch nicht exportiert.'}
-let sure=false;
 async function openProf(id,fresh){await keep();PR.cur=id;saveP();let s=fresh;if(!s)try{s=JSON.parse(localStorage.getItem(keyOf(id)))}catch{}S=norm(valid(s)?s:empty());past=[];picked=null;all();profOut()}
 const empty=()=>({cur:0,own:[],mods:{},sets:[],dogs:[{...dog0(),name:'Mein Hund'}]});
-async function newProf(name){const id=uid();PR.list.push({id,name:String(name).slice(0,40)||'Neuer Datensatz'});await openProf(id,empty())}
 $('prof').addEventListener('change',async e=>{await openProf(e.target.value);say(`„${prof().name}“ ist geöffnet.`)});
-$('profname').addEventListener('input',e=>{prof().name=e.target.value.trim()||'Ohne Namen';saveP();$('prof').selectedOptions[0].textContent=prof().name});
-$('profnew').addEventListener('click',async()=>{let n=PR.list.length+1;while(PR.list.some(x=>x.name==='Datensatz '+n))n++;await newProf('Datensatz '+n);say('Neuer, leerer Datensatz angelegt. Gib ihm einen Namen und trage im Reiter „Hund“ deinen Hund ein.');$('profname').focus();$('profname').select()});
-$('profdel').addEventListener('click',async()=>{if(PR.list.length<2)return;if(!sure){sure=true;$('profdel').textContent='Wirklich endgültig löschen?';return}
-  const id=PR.cur,n=prof().name;PR.list=PR.list.filter(x=>x.id!==id);dirty=false;await openProf(PR.list[0].id);try{localStorage.removeItem(keyOf(id));for(const k of await DB.keys())if(k.startsWith(id+'|'))await DB.del(k)}catch{}say(`„${n}“ wurde gelöscht. Geöffnet ist jetzt „${prof().name}“.`)});
-$('filenew').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await readFile(f),back=PR.cur,l=t.replace(/^\ufeff/,'').split(/\r?\n/)[0];let nm='';try{const c=csv(l,l.includes(';')?';':l.includes('\t')?'\t':',')[0];if(/^Futterrechner Gesamtdaten/.test(c[0]))nm=unq(c[3]||'')}catch{}
-  await newProf(nm||f.name.replace(/\.[^.]+$/,''));if(!tryImport(t)){const id=PR.cur,m=$('msg').textContent;PR.list=PR.list.filter(x=>x.id!==id);dirty=false;await openProf(back);try{localStorage.removeItem(keyOf(id))}catch{}say(m)}else past=[]});
 $('old').addEventListener('click',async e=>{const k=e.target.dataset.old;if(!k)return;try{const v=await DB.get(k),s=JSON.parse(v.d);if(!valid(s))throw 0;mark();S=norm(s);all();say(`Stand vom ${k.split('|')[1].split('-').reverse().join('.')} wiederhergestellt. „Rückgängig“ holt den vorigen zurück.`)}catch{say('Dieser Stand ließ sich nicht öffnen.')}});
 // Zweites Fenster derselben App: Änderungen übernehmen statt überschreiben
 addEventListener('storage',e=>{if(e.key!==keyOf(PR.cur)||!e.newValue)return;try{const s=JSON.parse(e.newValue);if(valid(s)&&e.newValue!==JSON.stringify(S)){S=norm(s);past=[];all()}}catch{}});
