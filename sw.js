@@ -1,7 +1,7 @@
 /* Offline-Speicher. WICHTIG: VERSION bei jeder Änderung an der App erhöhen, sonst bekommen Nutzer sie nicht. */
-const VERSION='1.14.2';
+const VERSION='1.15.0';
 const CACHE='futterrechner-'+VERSION;
-const DATEIEN=["./", "index.html", "bls-daten.js", "bls-zusatz.js", "hund3d.js", "hund3d-daten.js", "hund3d-andere.js", "rechenkern.js", "usda-daten.js", "app.js", "druck.js", "speichern.js", "pwa.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "pudel-logo-hell.svg", "pudel-logo-dunkel.svg", "IMG-20261226-WA0003.jpg", "IMG-20261226-WA0004.jpg"];
+const DATEIEN=["./", "index.html", "bls-daten.js", "bls-zusatz.js", "aminos.js", "hund3d.js", "hund3d-daten.js", "hund3d-andere.js", "rechenkern.js", "usda-daten.js", "app.js", "druck.js", "speichern.js", "pwa.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "pudel-logo-hell.svg", "pudel-logo-dunkel.svg", "IMG-20261226-WA0003.jpg", "IMG-20261226-WA0004.jpg"];
 // Schriften sind Zugabe: Fehlen sie, läuft die App mit Systemschriften
 const SCHRIFT=['cormorant-garamond.woff2','manrope.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(DATEIEN.map(u=>new Request(u,{cache:'reload'})));await Promise.all(SCHRIFT.map(u=>c.add(u).catch(()=>{})))})));

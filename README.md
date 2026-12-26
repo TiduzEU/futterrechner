@@ -25,7 +25,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `index.html`: Oberfläche
 - `rechenkern.js`: Formeln und Bedarfswerte
 - `app.js`: Bedienung
-- `druck.js`: Tagesplan als PDF
+- `druck.js`: Tagesplan mit PDF, Reiter, Anzeige des 3D-Hundes
 - `speichern.js`: Speichern, CSV, Start
 - `usda-daten.js`: 42 Zutaten aus USDA SR28
 - `pudel-logo-hell.svg`, `pudel-logo-dunkel.svg`: Logo für helle und dunkle Flächen
@@ -35,12 +35,14 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `hund3d-andere.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde, als Formeln
 - `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
 - `cormorant-garamond.woff2`, `manrope.woff2`: Schriften, SIL Open Font License 1.1
+- `aminos.js`: Aminosäuren aus USDA FoodData Central für Lücken im BLS
 - `bls-zusatz.js`: Biotin und Vitamin C dazu, gleiche Reihenfolge
 
 ## Quellen
 
 - Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. Auszug, Einheiten teilweise umgerechnet.
 - USDA National Nutrient Database for Standard Reference, Release 28.
+- U.S. Department of Agriculture, Agricultural Research Service: FoodData Central, SR Legacy (April 2018) und Foundation Foods (Oktober 2026), CC0. Daraus Aminosäuren, die im BLS fehlen, umgerechnet auf den Proteingehalt.
 - Bedarfswerte: FEDIAF Nutritional Guidelines 2024, NRC 2006.
 
 Die Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Kein Angebot von dr.ueke.de.
