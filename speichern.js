@@ -215,8 +215,11 @@ document.addEventListener('input',()=>{if(!$('msgundo').hidden)say('')});
 {const DM=matchMedia('(prefers-color-scheme:dark)'),W=document.documentElement,B=$('design'),
   zeig=()=>{const dk=(W.dataset.theme||(DM.matches?'dark':'light'))==='dark',t=dk?'Helles Design einschalten':'Dunkles Design einschalten';B.title=t;B.setAttribute('aria-label',t);
     B.innerHTML=ic(dk?'sonne':'mond');
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#1b332b':'#203c34');return dk};
-  if(CSS.supports('color','light-dark(#fff,#000)')){B.hidden=false;zeig();DM.addEventListener('change',zeig);
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',classic()?dk?'#54390a':'#f6bd3b':dk?'#1b332b':'#203c34');return dk};
+  // Zwei Designs: Es gilt immer nur eines der beiden Stylesheets
+  $('stil').value=classic()?'classic':'premium';
+  $('stil').addEventListener('change',e=>{const v=e.target.value;W.dataset.stil=v;for(const n of['premium','classic'])$('css-'+n).media=n===v?'all':'not all';try{localStorage.setItem('futterrechner-stil',v)}catch{}zeig();ZEIG[aktiv](dog())});
+  zeig();if(CSS.supports('color','light-dark(#fff,#000)')){B.hidden=false;zeig();DM.addEventListener('change',zeig);
     B.addEventListener('click',()=>{W.dataset.theme=zeig()?'light':'dark';zeig();try{localStorage.setItem('futterrechner-design',W.dataset.theme)}catch{}})}}
 /* ---- Zahlenfelder ---- */
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a?.type==='number'&&a===e.target)a.blur()},{passive:true});
