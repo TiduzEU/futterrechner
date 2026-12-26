@@ -233,8 +233,9 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <div class="note" id="fmsg" role="status" tabindex="-1"></div>
 <div class="two"><div>
 <div class="f"><label>Marke<input id="f-brand" maxlength="60"></label><label>Futtername<input id="f-name" maxlength="80"></label><div class="katf"><label>Kategorie<input id="f-cat" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kathits" maxlength="60" autocomplete="off" placeholder="ohne Kategorie"></label><div id="kathits" class="hits kat" role="listbox" aria-label="Kategorien" hidden></div></div><label class="katf">Energieangabe<select id="f-mode"><option value="an">fehlt, aus Analyse rechnen</option><option value="kcal">kcal je 100 g</option><option value="kj">kJ je 100 g</option></select></label><label id="f-enl" class="katf">Energie je 100 g<input id="f-en" type="number" min="0" step="any"></label></div>
-<h3>Analytische Bestandteile</h3><p class="sub">Einheit je Feld wählbar. Beim Wechsel rechnet der Rechner den Wert um, also zuerst die Einheit wählen. Leere Felder zählen als 0. Feuchte ist mit 10 % vorbelegt, das passt zu Trockenfutter. Bei Nassfutter trage den Wert von der Packung ein.</p>
+<h3>Analytische Bestandteile</h3><p class="sub">Einheit je Feld wählbar. Beim Wechsel rechnet der Rechner den Wert um, also zuerst die Einheit wählen. Leere Felder zählen als 0, nur Aminosäuren gelten dann als unbekannt. Feuchte ist mit 10 % vorbelegt, das passt zu Trockenfutter. Bei Nassfutter trage den Wert von der Packung ein.</p>
 <div class="f u" id="g0"></div>
+<details><summary>Aminosäuren</summary><p class="sub">Stehen selten auf der Packung. Leere Felder gelten hier als unbekannt, nicht als 0. Aus einem BLS-Eintrag kommen die Werte mit.</p><div class="f u" id="g6"></div></details>
 <details><summary>Mineralstoffe</summary><div class="f u" id="g1"></div></details>
 <details><summary>Spurenelemente</summary><div class="f u" id="g2"></div></details>
 <details><summary>Vitamine</summary><div class="f u" id="g3"></div></details>
@@ -271,7 +272,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <p>NRC-Energie: Kategorien von 95 bis 200 kcal je kg Stoffwechselgewicht. Haltung, Rasse und Kastration haben dort keine eigenen Zuschläge. Bei Welpen gilt 130 × 3,2 × (e^(−0,87 p) − 0,1), p ist der Anteil am Endgewicht.</p>
 <p>EASy ist aus einem Beispiel des Vorbilds abgeleitet: Deckung der knappsten Aminosäure × Summe des Bedarfs, geteilt durch das Protein. Harn-pH: Kationen-Anionen-Bilanz in mmol je 100 g Trockensubstanz × 0,019 + 6,5.</p>
 <p>Nährstoffe: wahlweise FEDIAF Nutritional Guidelines 2024, Tabelle III-3b, oder NRC 2006, empfohlene Zufuhr. NRC liegt bei Erwachsenen meist niedriger, weil FEDIAF Sicherheitszuschläge enthält. Für Biotin und Vitamin C steht in beiden kein Bedarf für Hunde, die App zeigt dort nur die Menge.</p></div>
-<div><h2>Grenzen</h2><p>Lebensmittel: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Dazu 42 Zutaten aus USDA SR28. Der BLS enthält kein Selen und kein Cholin, die USDA-Liste kein Jod, kein Biotin, keine Fettsäuren und keine Aminosäuren. Auch bei selbst erfassten Futtermitteln fehlen Aminosäuren. Solche Lücken stehen als „keine Daten“ da und belegen keinen Mangel.</p>
+<div><h2>Grenzen</h2><p>Lebensmittel: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe. Dazu 42 Zutaten aus USDA SR28. Aminosäuren, die im BLS fehlen, sind bei 200 Lebensmitteln aus USDA FoodData Central ergänzt (SR Legacy 2018, Foundation Foods 2026), umgerechnet auf den Proteingehalt. Der Eintrag nennt dann beide Quellen. Der BLS enthält kein Selen und kein Cholin, die USDA-Liste kein Jod, kein Biotin und keine Fettsäuren. Bei selbst erfassten Futtermitteln sind Aminosäuren unbekannt, solange du keine einträgst. Solche Lücken stehen als „keine Daten“ da und belegen keinen Mangel.</p>
 <p>Die Warnungen zu giftigen Zutaten sind nicht vollständig. Vitamin A aus Gemüse wird für Hunde eher überschätzt.</p>
 <p>Das Ergebnis ist ein Startwert und ersetzt keine tierärztliche Ernährungsberatung. Das gilt besonders für Welpen, trächtige und kranke Hunde.</p></div></div></section></div></div>
 <div class="tab" id="tagesplan" role="tabpanel" aria-labelledby="t-tagesplan">
@@ -299,6 +300,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <footer class="band sub"><div class="in"><div class="ansicht"><label>Design<select id="stil"><option value="premium">Premium</option><option value="classic">Classic</option></select></label><button id="design" class="alt" hidden></button></div><p>Alle Ergebnisse sind Startwerte und ersetzen keine tierärztliche Beratung. Rechenweg und Quellen stehen unter „Ration“.</p></div></footer>
 <script src="bls-daten.js"></script>
 <script src="bls-zusatz.js"></script>
+<script src="aminos.js"></script>
 <script src="rechenkern.js"></script>
 <script src="usda-daten.js"></script>
 <script src="app.js"></script>
