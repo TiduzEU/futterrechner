@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=(v,d=0)=>(+v).toLocaleString('de-DE',{maximumFractionDigits:d}),sm=v=>nf(v,v<1?2:v<20?1:0);
 const uid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),clone=o=>JSON.parse(JSON.stringify(o)),num=v=>v===''||v==null?null:+v;
 /* ---- Lebensmittel ---- */
-const GR={B:'Brot',C:'Getreide',D:'Gebäck',E:'Ei und Teigwaren',F:'Obst',G:'Gemüse',H:'Hülsenfrüchte, Nüsse, Samen',K:'Kartoffeln und Pilze',M:'Milchprodukte',N:'Getränke',P:'Alkoholisches',Q:'Öle und Fette',R:'Würzmittel und Zusätze',S:'Süßwaren',T:'Fisch',U:'Fleisch',V:'Wild, Geflügel, Innereien',W:'Wurst',X:'Gerichte, pflanzlich',Y:'Gerichte, tierisch'};
+const GR={B:'Brot',C:'Getreide',D:'Gebäck',E:'Ei und Teigwaren',F:'Obst',G:'Gemüse',H:'Hülsenfrüchte, Nüsse, Samen',K:'Kartoffeln und Pilze',M:'Milchprodukte',N:'Getränke',P:'Alkoholisches',Q:'Fette und Öle',R:'Würzmittel und Zusätze',S:'Süßwaren',T:'Fisch',U:'Fleisch',V:'Wild, Geflügel, Innereien',W:'Wurst',X:'Gerichte, pflanzlich',Y:'Gerichte, tierisch'};
 const UNFIT='BDNPSWXY',BF=BLS_FELDER.split('|');
 const ZUS=BLS_ZUSATZ.split('\n');
 const FOODS=BLS_DATEN.split('\n').map((l,q)=>{const a=l.split('|'),o={id:a[0],n:a[1],g:GR[a[0][0]]||'',s:'BLS'};BF.forEach((k,i)=>{if(a[i+2]!=='')o[k]=+a[i+2]});const z=ZUS[q].split('|');if(z[0]!=='')o.bio=+z[0];if(z[1]!=='')o.vc=+z[1];if(o.ret==null&&o.a!=null)o.ret=o.a;return o}).concat(USDA.map(f=>({...f,s:f.id==='caco3'?'berechnet':'USDA'})));
@@ -27,7 +27,7 @@ const NV0=[['ret','Retinol, IE'],['xyl','Xylit, g'],['alc','Alkohol, g']];
 const EDIT=[['kcal','Energie, kcal'],['prot','Protein, g'],['fat','Fett, g'],['nfe','Kohlenhydrate, g'],['fib','Ballaststoffe, g'],['ash','Rohasche, g'],['h2o','Wasser, g'],...[['arg','Arginin'],['his','Histidin'],['ile','Isoleucin'],['leu','Leucin'],['lys','Lysin'],['met','Methionin'],['cys','Cystein'],['phe','Phenylalanin'],['tyr','Tyrosin'],['thr','Threonin'],['trp','Tryptophan'],['val','Valin']].map(([k,l])=>[k,l+', g']),...NUT.slice(2,27).map(n=>[n[0],n[1]+', '+n[2]]),['n3','Omega-3 gesamt, g'],['ala','Linolensäure (ALA), g'],['epa','EPA, g'],['dha','DHA, g'],['n6','Omega-6 gesamt, g'],['la','Linolsäure (LA), g']],VK=[...EDIT.map(e=>e[0]),'ret','xyl','alc'];
 [MACRO,MIN,SP,VI,FA].forEach((G,i)=>$('g'+i).innerHTML=G.map(([k,l])=>`<label>${l}<span><input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"><select id="u-${k}" aria-label="Einheit ${l}">${units(k).map(u=>`<option>${u}</option>`).join('')}</select></span></label>`).join(''));
 $('g5').innerHTML=[['price','Preis je Packung, €'],['pack','Inhalt je Packung, g']].map(([k,l])=>`<label>${l}<input id="f-${k}" type="number" min="0" step="any" inputmode="decimal"></label>`).join('');
-const DF=['name','rasse','farbe','birth','w','ideal','act','group','status','breed','norm','en','nrcf','pups','week'],FF=['brand','name','en',...COMP.map(m=>m[0]),'price','pack','note'];
+const DF=['name','rasse','farbe','birth','w','ideal','act','group','status','breed','norm','en','nrcf','pups','week'],FF=['brand','name','en',...COMP.map(m=>m[0]),'price','pack','note','cat'];
 /* ---- Zustand ---- */
 // Feuchte steht sichtbar mit 10 % im Feld, statt still angenommen zu werden
 const feed0=()=>({mode:'an',u:{},h2o:10}),wet=f=>{if(num(f.h2o)==null){f.h2o=10;(f.u??={}).h2o='%'}return f};
@@ -41,11 +41,16 @@ let S,past=[],need,last,dl=null;
 // Ältere Speicherstände hatten feste Einheiten je Feld
 const OLDU=k=>k==='b12'||k==='bio'?'µg/kg':k==='a'||k==='d'?'IE/kg':MACRO.some(m=>m[0]===k)||MIN.some(m=>m[0]===k)||FA.some(m=>m[0]===k)?'%':'mg/kg';
 const mig=f=>{if(f.u&&typeof f.u==='object')return f;const x={...f,u:{}};COMP.forEach(([k])=>{if(num(x[k])!=null)x.u[k]=OLDU(k)});if(x.mode==='kcal'||x.mode==='kj')x.enu=x.mode;return x};
+// Kategorien: die Gruppen des BLS und alles, was bei gespeicherten Futtermitteln eingetragen ist
+const OHNE='ohne Kategorie',abc=(a,b)=>a.localeCompare(b,'de',{sensitivity:'base',numeric:true}),tief=s=>String(s??'').trim().toLowerCase();
+const kategorien=()=>[...new Set([...Object.values(GR),...(S?.own||[]).filter(o=>o.feed).map(o=>katOf(o.feed)),OHNE])].sort(abc);
+const katOf=f=>String(f.cat??'').trim()||OHNE;
+const katFix=v=>{const t=String(v??'').replace(/\s+/g,' ').trim().slice(0,60);if(!t||tief(t)===OHNE.toLowerCase())return'';return kategorien().find(k=>tief(k)===tief(t))||t};
 const full1=f=>[f.brand,f.name].map(x=>String(x||'').trim()).filter(Boolean).join(' ')||'Eigenes Futter';
 const valid=s=>s&&Array.isArray(s.dogs)&&s.dogs.length&&Array.isArray(s.own);
 // Vorgabe je Rasse. s.rot: „Andere“ wurde einmalig vom früheren Schwarz auf die Farbe des Gemäldes umgestellt
 const farbe0=r=>!r||r==='andere'?'gemalt':'schwarz';
-const norm=s=>{s.mods??={};s.view={cov:'balken',comp:'kreis',...s.view};if(!Array.isArray(s.view.zu))s.view.zu=[];s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),farbe:farbe0(d.rasse),...d};if(!s.rot&&x.rasse==='andere'&&x.farbe==='schwarz')x.farbe='gemalt';x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe=farbe0(x.rasse);x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=wet(mig(x.feed||{mode:'an'}));return x});s.own.forEach(o=>{if(o.g==='Eigenes Produkt')o.g='Eigenes Futtermittel';if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=0)});s.own.forEach(o=>o.feed&&wet(o.feed));s.rot=1;return s};
+const norm=s=>{s.mods??={};s.view={cov:'balken',comp:'kreis',...s.view};if(!Array.isArray(s.view.zu))s.view.zu=[];s.sets??=[];s.dogs=s.dogs.map(d=>{const x={...dog0(),farbe:farbe0(d.rasse),...d};if(!s.rot&&x.rasse==='andere'&&x.farbe==='schwarz')x.farbe='gemalt';x.rows=Array.isArray(x.rows)?x.rows:[];if(!x.diary||typeof x.diary!=='object'||Array.isArray(x.diary))x.diary={};if(!$('d-rasse').querySelector(`[value="${CSS.escape(String(x.rasse))}"]`))x.rasse='andere';if(![...$('d-farbe').options].some(o=>o.value===x.farbe))x.farbe=farbe0(x.rasse);x.saves=Array.isArray(x.saves)?x.saves:[];x.feed=wet(mig(x.feed||{mode:'an'}));return x});s.own.forEach(o=>{if(o.feed)o.g=katOf(o.feed);if(o.feed)for(const k of['bio','vc'])if(!(k in o))o[k]=0;if(!o.feed||o.feed.u)return;const dry=num(o.feed.h2o)==null;o.feed=mig(o.feed);if(dry)Object.assign(o,feedFood(o.feed,o.id));else MICRO.forEach(([k])=>o[k]??=0)});s.own.forEach(o=>o.feed&&wet(o.feed));s.rot=1;return s};
 const dog=()=>S.dogs[S.cur]||S.dogs[S.cur=0],raw=id=>BASE.get(id)||S.own.find(f=>f.id===id);
 function find(id){const b=raw(id),m=S.mods[id];if(!b||!m)return b;const o={...b,...m};if('a'in m&&!('ret'in m))o.ret=m.a==null?null:b.a>0?b.ret/b.a*m.a:m.a;return o}
 let full=false;
@@ -64,8 +69,8 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t;$('msg').parentElement.p
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 /* ---- Futtermittel ---- */
 function calcFeed(f){const m=Object.fromEntries(MACRO.map(([k])=>[k,mac(f,k)])),e=feedEnergy(m);if(f.mode==='an'&&!(m.prot||m.fat||m.fib||m.ash))e.kcal=0;if(f.mode!=='an')e.kcal=(+f.en||0)/(f.mode==='kj'?KJ:1);return{m,e}}
-function feedFood(f,id){const{m,e}=calcFeed(f),o={id:id||uid(),n:full1(f).slice(0,140),g:'Eigenes Futtermittel',s:'eigene Angabe',kcal:e.kcal,nfe:Math.max(0,e.nfe),...m,feed:wet(clone(f))};for(const[k]of MICRO)o[k]=amt(f,k);o.ret=o.a;return o}
-function putOwn(f){const i=S.own.findIndex(o=>o.feed&&full1(o.feed)===full1(f)),o=feedFood(f,i<0?0:S.own[i].id);if(i<0)S.own.push(o);else{S.own[i]=o;delete S.mods[o.id]}return o}
+function feedFood(f,id){const{m,e}=calcFeed(f),o={id:id||uid(),n:full1(f).slice(0,140),g:katOf(f),s:'eigene Angabe',kcal:e.kcal,nfe:Math.max(0,e.nfe),...m,feed:wet(clone(f))};for(const[k]of MICRO)o[k]=amt(f,k);o.ret=o.a;return o}
+function putOwn(f){f.cat=katFix(f.cat);const i=S.own.findIndex(o=>o.feed&&full1(o.feed)===full1(f)),o=feedFood(f,i<0?0:S.own[i].id);if(i<0)S.own.push(o);else{S.own[i]=o;delete S.mods[o.id]}return o}
 const over=(f,e)=>e.nfe<(f.mode==='an'?0:-10);
 function warnFeed(f){const w=[];
   if(calcFeed(f).e.nfe<-.05)w.push('Die Bestandteile ergeben etwas mehr als 100 %. Kohlenhydrate zählen deshalb als 0.');
@@ -116,7 +121,7 @@ function out(){
 const SHORT={kcal:'Energie',prot:'Protein',fat:'Fett',ca:'Ca',p:'P',k:'K',na:'Na',cl:'Cl',mg:'Mg',cu:'Cu',j:'Jod',fe:'Fe',mn:'Mn',se:'Se',zn:'Zn',a:'A',d:'D',e:'E',b1:'B1',b2:'B2',b3:'B3',b5:'B5',b6:'B6',b9:'B9',b12:'B12',cho:'Cholin',bio:'Biotin',vc:'C',la:'LA',ala:'ALA',ed:'EPA+ DHA',arg:'Arg',his:'His',ile:'Ile',leu:'Leu',lys:'Lys',met:'Met',mc:'Met+ Cys',phe:'Phe',pt:'Phe+ Tyr',thr:'Thr',trp:'Trp',val:'Val'};
 // Feste Farbe je Gruppe, unabhängig von der Reihenfolge
 const CAT=['Fleisch','Innereien, Wild, Geflügel','Fisch','Ei und Milch','Gemüse und Obst','Kohlenhydrate','Öle und Zusätze','Eigene Futtermittel'];
-const catOf=f=>{if(f.s==='BLS'){const l=f.id[0];return'UW'.includes(l)?0:l==='V'?1:l==='T'?2:'ME'.includes(l)?3:'GF'.includes(l)?4:'CKHBDXYS'.includes(l)?5:6}const i=['Fleisch','Innereien','Fisch','Ei und Milch','Gemüse und Obst','Kohlenhydrate','Öle und Zusätze'].indexOf(f.g);return i<0?7:i};
+const catOf=f=>{if(f.s==='BLS'){const l=f.id[0];return'UW'.includes(l)?0:l==='V'?1:l==='T'?2:'ME'.includes(l)?3:'GF'.includes(l)?4:'CKHBDXYS'.includes(l)?5:6}const i=['Fleisch','Innereien','Fisch','Ei und Milch','Gemüse und Obst','Kohlenhydrate','Öle und Zusätze'].indexOf(f.g);if(i>=0)return i;const l=Object.keys(GR).find(l=>GR[l]===f.g);return l?catOf({s:'BLS',id:l}):7};
 const p0=v=>v>0&&v<1?'<1\u00a0%':nf(v)+'\u00a0%';
 let picked=null;
 function pie(D){const tot=D.reduce((a,x)=>a+x[1],0),C=2*Math.PI*40;let o=0;
@@ -186,9 +191,9 @@ function listsOut(){
   $('calcs').innerHTML=dog().saves.map((o,i)=>{const r=o.res,low=r?Object.values(r.nut).filter(n=>n[2]==='low').length:0;
     return item(o,i,'calc',`${esc(o.date)}, ${NN[o.dog.norm]||NN.fediaf}. ${r?`Bedarf ${nf(r.kcal)} kcal, Ration ${nf(r.g)} g mit ${nf(r.rk/r.kcal*100)} % Energie, ${low} Nährstoffe zu wenig.`:'Ohne Ergebnis.'}`,r?`<details><summary>Ergebnis ansehen</summary><table><tr><th>Nährstoff</th><th>Ration</th><th>Bedarf</th><th>Deckung</th></tr>${NUT.map(([k,n,u])=>{const x=r.nut[k];return x?`<tr><td>${n}, ${u}</td><td>${x[2]==='none'?'–':sm(x[0])}</td><td>${sm(x[1])}</td><td>${x[2]==='none'||!x[1]?L[x[2]]||'–':nf(x[0]/x[1]*100)+' %'}</td></tr>`:''}).join('')}</table></details>`:'')}).join('')||'<p class="sub">Noch nichts gespeichert.</p>';
   $('sets').innerHTML=S.sets.map((o,i)=>item(o,i,'set',`${esc(o.date)}. ${Object.keys(o.mods).length} geänderte Zutaten, ${o.own.length} eigene.`)).join('')||'<p class="sub">Noch nichts gespeichert.</p>';
-  const ids=[...Object.keys(S.mods).filter(raw),...S.own.map(o=>o.id).filter(i=>!S.mods[i])];
+  const ids=[...Object.keys(S.mods).filter(raw),...S.own.map(o=>o.id).filter(i=>!S.mods[i])].sort((a,b)=>abc(find(a).n,find(b).n));$('modn').textContent=ids.length;
   $('mods').innerHTML=ids.map(i=>{const f=find(i);return`<div class="li" style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span>${esc(f.n)}<br><span class="sub">${src(f)}</span></span><button class="alt" data-e="${esc(i)}">Werte</button></div>`}).join('')||'<p class="sub">Keine Änderungen.</p>';
-  const ps=S.own.filter(o=>o.feed);$('prod').innerHTML='<option value="">'+(ps.length?'auswählen':'noch keines')+'</option>'+[...new Set(ps.map(o=>o.feed.brand||''))].sort((a,b)=>a.localeCompare(b,'de')).map(b=>`<optgroup label="${esc(b||'Ohne Marke')}">${ps.filter(o=>(o.feed.brand||'')===b).map(o=>`<option value="${esc(o.id)}">${esc(o.feed.name||o.n)}</option>`).join('')}</optgroup>`).join('');
+  const ps=S.own.filter(o=>o.feed),jetzt=ps.find(o=>full1(o.feed)===full1(dog().feed));$('prod').disabled=!ps.length;$('prodtxt').textContent=jetzt?jetzt.n:ps.length?'auswählen':'noch keines';if(!$('prodmenu').hidden)menu();
 }
 function all(){
   const d=dog();$('dogsel').innerHTML=S.dogs.map((x,i)=>`<option value="${i}">${esc(x.name||'Ohne Namen')}</option>`).join('');$('dogsel').value=S.cur;
@@ -214,15 +219,43 @@ act('scale',()=>{const k=sumRecipe(dog().rows,find).t.kcal;if(k&&need)dog().rows
 $('undo').addEventListener('click',()=>{$('fmsg').textContent='';if(past.length){S=JSON.parse(past.pop());all()}});
 act('feedadd',()=>{const o=putOwn(dog().feed);if(!dog().rows.some(r=>r.id===o.id))dog().rows.push({id:o.id,g:100});$('addmsg').textContent=o.n+' steht in der Ration.'});
 act('feedsave',()=>{$('fmsg').textContent=`„${putOwn(dog().feed).n}“ gespeichert.`});
-$('prod').addEventListener('change',e=>{const o=S.own.find(x=>x.id===e.target.value);if(o){mark();$('fmsg').textContent='';dog().feed=mig(clone(o.feed));all();$('prod').value=o.id}});
+/* ---- Kategorie: Vorschläge beim Tippen, neue Namen sind erlaubt ---- */
+function vorschlag(I,B){const i=$(I),b=$(B);let alt=null;
+  const zeig=alle=>{const t=i.value.trim(),q=alle?'':tief(t),A=kategorien(),L=A.filter(k=>tief(k).includes(q)),neu=t&&!A.some(k=>tief(k)===tief(t));
+    b.innerHTML=(neu?`<button type="button" data-kat="${esc(t)}">„${esc(t)}“ als neue Kategorie</button>`:'')+L.map(k=>`<button type="button" data-kat="${esc(k)}">${esc(k)}</button>`).join('');b.hidden=!b.innerHTML;i.setAttribute('aria-expanded',!b.hidden)},weg=()=>{b.hidden=true;i.setAttribute('aria-expanded','false')};
+  i.addEventListener('focus',()=>zeig(true));i.addEventListener('input',e=>{if(e.isTrusted!==false||!alt)zeig(false)});
+  i.addEventListener('keydown',e=>{if(e.key==='Escape'&&!b.hidden){e.preventDefault();e.stopPropagation();weg()}if(e.key==='ArrowDown'&&!b.hidden){e.preventDefault();b.querySelector('button')?.focus()}});
+  b.addEventListener('mousedown',e=>e.preventDefault()); // Feld behält den Fokus, die Liste bleibt antippbar
+  b.addEventListener('click',e=>{const k=e.target.closest('[data-kat]')?.dataset.kat;if(k==null)return;alt=true;i.value=k===OHNE?'':k;i.dispatchEvent(new Event('input',{bubbles:true}));alt=null;weg()});
+  i.parentElement.parentElement.addEventListener('focusout',e=>{if(e.relatedTarget!==i&&!b.contains(e.relatedTarget))weg()})}
+vorschlag('f-cat','kathits');
+/* Ein Menü für alles: erst Kategorie, dann Marke, dann Futtermittel */
+const OM='ohne Marke',markeOf=o=>String(o.feed.brand||'').trim()||OM;
+let weg=[];
+function menu(fokus){
+  const P=S.own.filter(o=>o.feed),[k,m]=weg,zahl=(L,f)=>[...L.reduce((a,o)=>a.set(f(o),(a.get(f(o))||0)+1),new Map)].sort((a,b)=>abc(a[0],b[0]));
+  const zur=t=>`<button type="button" class="zur" data-zur>‹ ${esc(t)}</button>`,zeile=([n,c])=>`<button type="button" data-weiter="${esc(n)}">${esc(n)}<span>${c} ›</span></button>`;
+  let h;if(k==null)h='<p class="sub">Kategorie wählen</p>'+zahl(P,o=>katOf(o.feed)).map(zeile).join('');
+  else if(m==null)h=zur('Alle Kategorien')+`<p class="sub">${esc(k)}: Marke wählen</p>`+zahl(P.filter(o=>katOf(o.feed)===k),markeOf).map(zeile).join('');
+  else h=zur(k)+`<p class="sub">${esc(m)}: Futtermittel wählen</p>`+P.filter(o=>katOf(o.feed)===k&&markeOf(o)===m).sort((a,b)=>abc(a.feed.name||a.n,b.feed.name||b.n)).map(o=>`<button type="button" data-prod="${esc(o.id)}">${esc(o.feed.name||o.n)}</button>`).join('');
+  $('prodmenu').innerHTML=h;$('prodmenu').scrollTop=0;if(fokus)$('prodmenu').querySelector('button:not(.zur)')?.focus({preventScroll:true})}
+const menuZu=f=>{$('prodmenu').hidden=true;$('prod').setAttribute('aria-expanded','false');if(f)$('prod').focus()};
+$('prod').addEventListener('click',()=>{if(!$('prodmenu').hidden)return menuZu();weg=[];$('prodmenu').hidden=false;$('prod').setAttribute('aria-expanded','true');menu(true)});
+$('prodbox').addEventListener('keydown',e=>{const B=[...$('prodmenu').querySelectorAll('button')],i=B.indexOf(document.activeElement);if($('prodmenu').hidden)return;
+  if(e.key==='Escape'){e.preventDefault();menuZu(true)}else if(e.key==='ArrowLeft'&&weg.length){e.preventDefault();weg.pop();menu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();B[(i+(e.key==='ArrowDown'?1:B.length-1)+(i<0&&e.key==='ArrowUp'?1:0))%B.length]?.focus()}});
+document.addEventListener('pointerdown',e=>{if(!$('prodmenu').hidden&&!$('prodbox').contains(e.target))menuZu()});
+$('prodmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if('zur'in b.dataset){weg.pop();return menu(true)}if(b.dataset.weiter!=null){weg.push(b.dataset.weiter);return menu(true)}
+  const o=S.own.find(x=>x.id===b.dataset.prod);if(!o)return;mark();$('fmsg').textContent='';dog().feed=mig(clone(o.feed));menuZu(true);all()});
 /* ---- Suche ---- */
 const low=s=>s.toLowerCase().replace(/ß/g,'ss'),TIER={rinder:'rind',rinds:'rind',hühner:'hähnchen',hähnchen:'hähnchen',puten:'pute',kalbs:'kalb',schweine:'schwein',lamm:'lamm',pferde:'pferd',hirsch:'hirsch',enten:'ente',gänse:'gans',kaninchen:'kaninchen',ziegen:'ziege'};
 function searchIn(I,H,A,blsOnly){
   const q=low($(I).value.trim());if(q.length<2){$(H).innerHTML='';return}
   const m=q.match(/^(rinder|rinds|hühner|hähnchen|puten|kalbs|schweine|lamm|pferde|hirsch|enten|gänse|kaninchen|ziegen)([a-zäöü]{3,}.*)/),alt=m&&TIER[m[1]]+' '+m[2],T=[q,alt].filter(Boolean).map(x=>x.split(/[\s,]+/).filter(Boolean)),aw=$(A).checked;
-  const r=[];for(const f of blsOnly?FOODS:[...S.own,...FOODS]){if(blsOnly&&f.s!=='BLS')continue;if(!aw&&f.s==='BLS'&&UNFIT.includes(f.id[0]))continue;const n=low(f.n);if(!T.some(t=>t.every(w=>n.includes(w))))continue;r.push([(T.some(t=>n.startsWith(t[0]))?0:40)+(/ roh$/.test(n)?0:/gekocht$/.test(n)?4:12)+n.length/4-(f.s==='eigene Angabe'?50:0),f])}
-  r.sort((a,b)=>a[0]-b[0]);
-  $(H).innerHTML=r.slice(0,40).map(([,f])=>`<button data-a="${esc(f.id)}">${esc(f.n)}<br><small>${src(f)}, ${nf(foodKcal(find(f.id)))} kcal je 100 g</small>${bad(f)?`<br><small class="bad">${bad(f)}</small>`:''}</button>`).join('')+(r.length>40?`<p class="sub" style="padding:10px">${r.length-40} weitere. Suche genauer eingrenzen.</p>`:'')||(blsOnly?'<p class="sub" style="padding:10px">Kein passender BLS-Eintrag.</p>':'')||'<p class="sub" style="padding:10px">Nichts gefunden. Lege die Zutat selbst an oder erfasse sie im Reiter „Futtermittel“.</p>';
+  // Treffer im Namen zuerst, danach alphabetisch alles, was nur über die Kategorie passt
+  const r=[],K=[];let zu=0;for(const f of blsOnly?FOODS:[...S.own,...FOODS]){if(blsOnly&&f.s!=='BLS')continue;const n=low(f.n),im=T.some(t=>t.every(w=>n.includes(w))),ng=n+' '+low(f.g);if(!im&&!T.some(t=>t.every(w=>ng.includes(w))))continue;if(!aw&&f.s==='BLS'&&UNFIT.includes(f.id[0])){zu++;continue}
+    if(im)r.push([(T.some(t=>n.startsWith(t[0]))?0:40)+(/ roh$/.test(n)?0:/gekocht$/.test(n)?4:12)+n.length/4-(f.s==='eigene Angabe'?50:0),f]);else K.push([0,f])}
+  r.sort((a,b)=>a[0]-b[0]);K.sort((a,b)=>abc(a[1].n,b[1].n));const N=r.slice(0,40),M=K.slice(0,120),mehr=r.length-N.length+K.length-M.length,but=([,f])=>`<button data-a="${esc(f.id)}">${esc(f.n)}<br><small>${src(f)}, ${nf(foodKcal(find(f.id)))} kcal je 100 g</small>${bad(f)?`<br><small class="bad">${bad(f)}</small>`:''}</button>`,p=t=>`<p class="sub" style="padding:10px;margin:0">${t}</p>`;
+  $(H).innerHTML=N.map(but).join('')+(M.length?p(`<b>Aus passenden Kategorien (${K.length})</b>`)+M.map(but).join(''):'')+(mehr>0?p(mehr+' weitere. Suche genauer eingrenzen.'):'')+(N.length+M.length?'':p(blsOnly?'Kein passender BLS-Eintrag.':'Nichts gefunden. Lege die Zutat selbst an oder erfasse sie im Reiter „Futtermittel“.'))+(zu?p(`${nf(zu)} Treffer sind ausgeblendet. Setze das Häkchen oben, um sie zu sehen.`):'');
 }
 const search=()=>{searchIn('q','hits','allg');searchIn('dq','dhits','dallg');searchIn('fq','fhits','fallg',true)};
 for(const[i,h,a,b]of[['q','hits','allg'],['dq','dhits','dallg'],['fq','fhits','fallg',true]]){$(i).addEventListener('input',()=>searchIn(i,h,a,b));$(a).addEventListener('change',()=>searchIn(i,h,a,b))}
@@ -230,8 +263,8 @@ for(const[i,h,a,b]of[['q','hits','allg'],['dq','dhits','dallg'],['fq','fhits','f
 const blank=f=>num(f.en)==null&&COMP.every(([k])=>k==='h2o'||num(f[k])==null);
 function feedFrom(b,old){
   const f={mode:'kcal',enu:'kcal',en:conv(+foodKcal(b).toFixed(1)),u:{}},gap=[];
-  if(blank(old))for(const k of['brand','name','price','pack','note'])if(old[k])f[k]=old[k];
-  if(!f.name)f.name=b.n.slice(0,80);
+  if(blank(old))for(const k of['brand','name','price','pack','note','cat'])if(old[k])f[k]=old[k];
+  if(!f.name)f.name=b.n.slice(0,80);if(!f.cat)f.cat=b.g;
   f.note=[f.note,`Werte vorbefüllt aus BLS 4.0: ${b.n} (${b.id})${S.mods[b.id]?', mit eigenen Änderungen':''}`].filter(Boolean).join('\n').slice(0,4000);
   for(const[k,l]of COMP){const u=OLDU(k),v=b[k];if(u!=='%')f.u[k]=u;if(v==null)gap.push(l);else f[k]=conv(v*iG(k)/uG(u,k))}wet(f);
   return{f,gap}}
@@ -240,16 +273,18 @@ $('fhits').addEventListener('click',e=>{const id=e.target.closest('[data-a]')?.d
 $('feednew').addEventListener('click',()=>{mark();dog().feed=feed0();all();$('fmsg').textContent='Leeres Formular. „Rückgängig“ holt die vorherigen Angaben zurück.';$('f-brand').focus()});
 $('hits').addEventListener('click',e=>{const id=e.target.closest('[data-a]')?.dataset.a,f=id&&find(id);if(!f)return;const R=dog().rows;
   if(R.some(r=>r.id===id)){$('addmsg').textContent=f.n+' ist schon in der Ration.';return}
-  mark();R.push({id,g:/^[QR]/.test(id)&&f.s==='BLS'||f.g==='Öle und Zusätze'?1:50});$('q').value='';$('hits').innerHTML='';$('addmsg').textContent=f.n+' hinzugefügt.';all()});
+  mark();R.push({id,g:/^[QR]/.test(id)&&f.s==='BLS'||['Öle und Zusätze',GR.Q].includes(f.g)?1:50});$('q').value='';$('hits').innerHTML='';$('addmsg').textContent=f.n+' hinzugefügt.';all()});
 /* ---- Zutatenwerte ändern ---- */
 let edId;
 const HEAD={kcal:'Energie und Makronährstoffe',arg:'Aminosäuren',ca:'Mineralstoffe',fe:'Spurenelemente',a:'Vitamine',n3:'Fettsäuren'};
 function edit(id){
   const b=raw(id);if(!b)return;edId=id;mark();const own=!BASE.has(id),f=find(id),m=S.mods[id]||{};
-  $('ed').innerHTML=`<h2 id="edt">${esc(f.n)}</h2><p class="sub">Werte je 100 g. ${own?'Eigene Zutat.':'Quelle: '+esc(b.s)+'. Das Original bleibt erhalten.'} Leer heißt „keine Daten“. Leere Energie wird aus Protein, Fett und Kohlenhydraten berechnet.</p><div class="top"><button data-ed="ok">Fertig</button>${own?'<button class="alt" data-ed="del">Zutat löschen</button>':'<button class="alt" data-ed="reset">Originalwerte</button>'}</div>${own?`<label style="margin-bottom:14px">Name<input id="e-n" maxlength="80" value="${esc(f.n)}"></label>`:''}<div class="f">${EDIT.map(([k,l])=>`${HEAD[k]?`<h3 style="grid-column:1/-1;margin:14px 0 0">${HEAD[k]}</h3>`:''}<label class="${k in m?'chg':''}">${l}<input id="e-${k}" type="number" min="0" step="any" inputmode="decimal" value="${f[k]??''}"><span class="sub" id="o-${k}" style="font-weight:400">${own?'':'Original: '+(b[k]==null?(k==='kcal'?nf(foodKcal(b))+' berechnet':'keine Daten'):nf(b[k],3))}</span></label>`).join('')}</div>${b.feed?.note?`<h3>Inhaltsstoffe</h3><p style="white-space:pre-wrap">${esc(b.feed.note)}</p>`:''}`;
+  $('ed').innerHTML=`<h2 id="edt">${esc(f.n)}</h2><p class="sub">Werte je 100 g. ${own?'Eigene Zutat.':'Quelle: '+esc(b.s)+'. Das Original bleibt erhalten.'} Leer heißt „keine Daten“. Leere Energie wird aus Protein, Fett und Kohlenhydraten berechnet.</p><div class="top"><button data-ed="ok">Fertig</button>${own?'<button class="alt" data-ed="del">Zutat löschen</button>':'<button class="alt" data-ed="reset">Originalwerte</button>'}</div>${own?`<label style="margin-bottom:14px">Name<input id="e-n" maxlength="80" value="${esc(f.n)}"></label>${b.feed?`<div style="margin-bottom:14px"><label>Kategorie<input id="e-cat" maxlength="60" autocomplete="off" value="${esc(b.feed.cat||'')}" placeholder="${OHNE}"></label><div id="ekat" class="hits kat" hidden></div></div>`:''}`:''}<div class="f">${EDIT.map(([k,l])=>`${HEAD[k]?`<h3 style="grid-column:1/-1;margin:14px 0 0">${HEAD[k]}</h3>`:''}<label class="${k in m?'chg':''}">${l}<input id="e-${k}" type="number" min="0" step="any" inputmode="decimal" value="${f[k]??''}"><span class="sub" id="o-${k}" style="font-weight:400">${own?'':'Original: '+(b[k]==null?(k==='kcal'?nf(foodKcal(b))+' berechnet':'keine Daten'):nf(b[k],3))}</span></label>`).join('')}</div>${b.feed?.note?`<h3>Inhaltsstoffe</h3><p style="white-space:pre-wrap">${esc(b.feed.note)}</p>`:''}`;
+  if(own&&b.feed)vorschlag('e-cat','ekat');
   if(!$('ed').open)$('ed').showModal();
 }
 $('ed').addEventListener('input',e=>{const k=e.target.id.slice(2),b=raw(edId),own=!BASE.has(edId);if(!b)return;
+  if(k==='cat'){if(b.feed){b.feed.cat=e.target.value;b.g=katOf(b.feed)}return}
   if(k==='n'){b.n=e.target.value||'Eigene Zutat';if(b.feed){const B=b.feed.brand||'';b.feed.name=B&&b.n.startsWith(B+' ')?b.n.slice(B.length+1):(b.feed.brand='',b.n)}$('edt').textContent=b.n;return}
   let v=num(e.target.value);if(v!=null&&!(v>=0))return;
   if(own){b[k]=v;if(k==='a')b.ret=v;const f=b.feed;if(f){if(k==='kcal'&&v!=null){f.mode=f.enu='kcal';f.en=v}else if(COMP.some(c=>c[0]===k))f[k]=v==null?'':conv(v*iG(k)/uG(f.u[k]||'%',k));if(MACRO.some(c=>c[0]===k)){const x=calcFeed(f).e;b.nfe=Math.max(0,x.nfe);$('e-nfe').value=conv(b.nfe);if(f.mode==='an'){b.kcal=x.kcal;$('e-kcal').value=conv(x.kcal)}}}return}
@@ -259,7 +294,9 @@ $('ed').addEventListener('click',e=>{const a=e.target.dataset.ed;if(!a)return;
   if(a==='reset'){delete S.mods[edId];edit(edId);past.pop();return}
   if(a==='del'){S.own=S.own.filter(o=>o.id!==edId);delete S.mods[edId];S.dogs.forEach(d=>d.rows=d.rows.filter(r=>r.id!==edId))}
   $('ed').close()});
-$('ed').addEventListener('close',()=>{all();search()});
+$('ed').addEventListener('close',()=>{const b=raw(edId);if(b?.feed){const t=b.feed.cat;b.feed.cat='';b.feed.cat=katFix(t);b.g=katOf(b.feed)}all();search()});
+// Neue Kategorie mit vorhandener Schreibweise abgleichen
+$('f-cat').addEventListener('change',()=>{const f=dog().feed,k=katFix(f.cat);if(k!==f.cat){f.cat=k;$('f-cat').value=k;save()}});
 $('newfood').addEventListener('click',()=>{const o={id:uid(),n:$('q').value.trim()||'Eigene Zutat',g:'Eigene Zutat',s:'eigene Angabe',prot:0,fat:0,nfe:0,fib:0};mark();S.own.push(o);dog().rows.push({id:o.id,g:50});$('q').value='';$('hits').innerHTML='';edit(o.id)});
 /* ---- Futtertagebuch ---- */
 const MEAL=['','Morgens','Mittags','Abends','Zwischendurch'],iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,shift=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
