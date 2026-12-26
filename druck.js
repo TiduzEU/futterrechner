@@ -27,7 +27,7 @@ function planPdf(D){
         return{l,c,t:z.t,n:Math.max(l.length,...c.map(x=>x.length))}});
       if(kopf+zeilen.reduce((a,z)=>a+z.n*zh+2*P,0)<=platz)break}
     const maxN=Math.floor((platz-kopf-2*P)/zh),stueck=zeilen.flatMap(z=>{const o=[];for(let a=0;a<z.n;a+=maxN)o.push({...z,l:a?[...z.l.slice(0,1),['Fortsetzung',0]]:z.l,c:z.c.map(x=>x.slice(a,a+maxN)),n:Math.min(maxN,Math.max(z.n-a,a?2:0))});return o});
-    let c,y;const txt=(x,yy,s,gr,f)=>c.push(`BT /F${f+1} ${gr} Tf ${zahl(x)} ${zahl(yy)} Td ${hex(s)} Tj ET`),neu=()=>{c=[];S.push(c);txt(R,H-R-14,titel,18,1);y=oben;c.push('0.98 0.90 0.72 rg',`${R} ${zahl(y-kopf)} ${zahl(B-2*R)} ${zahl(kopf)} re f`,'0 g');sp.forEach((i,n)=>bruch(D[i].name||'Ohne Namen',cb-2*P,g+1,1).forEach((t,q)=>txt(R+X0+n*cb+P,y-P-(g+1)*(1+q*1.3),t,g+1,1)));txt(R+P,y-P-(g+1),'Mahlzeit',g+1,1);rahmen(kopf);y-=kopf};
+    let c,y;const txt=(x,yy,s,gr,f)=>c.push(`BT /F${f+1} ${gr} Tf ${zahl(x)} ${zahl(yy)} Td ${hex(s)} Tj ET`),neu=()=>{c=[];S.push(c);txt(R,H-R-14,titel,18,1);y=oben;c.push('0.90 0.92 0.89 rg',`${R} ${zahl(y-kopf)} ${zahl(B-2*R)} ${zahl(kopf)} re f`,'0 g');sp.forEach((i,n)=>bruch(D[i].name||'Ohne Namen',cb-2*P,g+1,1).forEach((t,q)=>txt(R+X0+n*cb+P,y-P-(g+1)*(1+q*1.3),t,g+1,1)));txt(R+P,y-P-(g+1),'Mahlzeit',g+1,1);rahmen(kopf);y-=kopf};
     const rahmen=h=>{c.push('0.45 G 0.7 w',`${R} ${zahl(y-h)} ${zahl(B-2*R)} ${zahl(h)} re S`);for(let n=0;n<sp.length;n++){const x=zahl(R+X0+n*cb);c.push(`${x} ${zahl(y)} m ${x} ${zahl(y-h)} l S`)}};
     neu();for(const z of stueck){const h=z.n*zh+2*P;if(y-h<R-.5)neu();if(z.t)c.push('0.96 g',`${R} ${zahl(y-h)} ${zahl(B-2*R)} ${zahl(h)} re f`,'0 g');
       z.l.forEach(([t,f],q)=>txt(R+P,y-P-g-q*zh,t,f?g:g-2,f));z.c.forEach((L,n)=>L.forEach(([m,t,ab,mb],q)=>{const x=R+X0+n*cb+P,yy=y-P-g-q*zh;if(m)txt(x+mb-breit(m,g,1),yy,m,g,1);txt(x+ab,yy,t,g,0)}));rahmen(h);y-=h}}
@@ -37,7 +37,9 @@ function planPdf(D){
   S.forEach((c,i)=>{const t=c.join('\n');O.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${B} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`,`<</Length ${t.length}>>\nstream\n${t}\nendstream`)});
   let t='%PDF-1.4\n';const X=O.map((o,i)=>{const p=t.length;t+=`${i+1} 0 obj\n${o}\nendobj\n`;return p}),x=t.length;
   return t+`xref\n0 ${O.length+1}\n0000000000 65535 f \n${X.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${O.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`}
-const mitPlan=()=>S.dogs.filter(d=>planDa(d.plan)).sort((a,b)=>abc(a.name||'',b.name||''));
-function druckOut(){const d=dog(),n=mitPlan().length;$('pdf1').textContent=`PDF für ${d.name||'diesen Hund'}`;$('pdf1').disabled=!planDa(d.plan);$('pdfall').textContent=`PDF für alle Hunde (${n})`;$('pdfall').disabled=!n;$('pdfinfo').textContent=!n?'Lege zuerst im Reiter „Tagesplan“ einen Plan an.':planDa(d.plan)?'':`Für ${d.name||'diesen Hund'} gibt es noch keinen Tagesplan.`}
-const drucke=async(D,n)=>{if(D.length&&await toFile(`Futterplan_${n.replace(/[^\p{L}\d]+/gu,'_')}_${stamp().slice(0,10)}.pdf`,planPdf(D)))say('')};
+// Zutaten ohne Menge oder mit 0 g stehen nicht im PDF
+const druckbar=d=>{const z=L=>L.filter(x=>+x.g>=.05);return{...d,plan:{...d.plan,m:d.plan.m.map(r=>({...r,z:z(r.z)})),w:z(d.plan.w)}}},druckDa=d=>planDa(druckbar(d).plan);
+const mitPlan=()=>S.dogs.filter(druckDa).sort((a,b)=>abc(a.name||'',b.name||''));
+function druckOut(){const d=dog(),n=mitPlan().length;$('pdf1').textContent=`PDF für ${d.name||'diesen Hund'}`;$('pdf1').disabled=!druckDa(d);$('pdfall').textContent=`PDF für alle Hunde (${n})`;$('pdfall').disabled=!n;$('pdfinfo').textContent=!n?'Lege zuerst im Reiter „Tagesplan“ einen Plan mit Mengen an.':druckDa(d)?'':`Für ${d.name||'diesen Hund'} gibt es noch keinen Tagesplan.`}
+const drucke=async(D,n)=>{if(D.length&&await toFile(`Futterplan_${n.replace(/[^\p{L}\d]+/gu,'_')}_${stamp().slice(0,10)}.pdf`,planPdf(D.map(druckbar))))say('')};
 $('pdf1').addEventListener('click',()=>drucke([dog()],dog().name||'Hund'));$('pdfall').addEventListener('click',()=>drucke(mitPlan(),'alle_Hunde'));

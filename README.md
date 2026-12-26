@@ -32,6 +32,7 @@ Dateien ersetzen und in `sw.js` die `VERSION` erhöhen. Nutzer sehen dann „Ein
 - `hund3d.js`, `hund3d-daten.js`: 3D-Modelle der Pudel und ihre Anzeige
 - `hund3d-andere.js`: 3D-Modell „Andere“ nach einem eigenen Gemälde, als Formeln
 - `bls-daten.js`: Auszug aus dem Bundeslebensmittelschlüssel
+- `cormorant-garamond.woff2`, `manrope.woff2`: Schriften, SIL Open Font License 1.1
 - `bls-zusatz.js`: Biotin und Vitamin C dazu, gleiche Reihenfolge
 
 ## Quellen
