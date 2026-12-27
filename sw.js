@@ -1,5 +1,5 @@
 /* Offline-Speicher. WICHTIG: VERSION bei jeder Änderung an der App erhöhen, sonst bekommen Nutzer sie nicht. */
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 const CACHE='futterrechner-'+VERSION;
 const DATEIEN=[
   './',

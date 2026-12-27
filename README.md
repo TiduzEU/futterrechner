@@ -19,8 +19,6 @@ Kein Konto, kein Tracking. Deine Eingaben bleiben im Browser und werden nicht ü
 
 Der Futterrechner ist ein nicht-kommerzielles Familienprojekt von Dr. Gordon Witham: kostenlos, ohne Werbung und ohne Verkauf. Kontakt steht im [Impressum](https://tiduzeu.github.io/futterrechner/impressum.html).
 
-Inspiriert hat ihn „Hannes sein Futterrechner“ auf [dr.ueke.de](https://dr.ueke.de/hunde-ernaehren). Diese App ist eigenständig entwickelt und kein Angebot von dr.ueke.de.
-
 ## Quellen
 
 | Daten | Quelle |
