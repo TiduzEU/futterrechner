@@ -27,7 +27,7 @@ window.addEventListener('error',function(){if(window.rechnerBereit)return;b.hidd
 <div class="note" id="dognote"></div>
 <div class="karte"><h2 class="vh">Angaben zum Hund</h2><div class="id3"><div><label>Rasse<select id="d-rasse"><option value="andere">Andere</option><option value="kleinpudel">Kleinpudel</option><option value="koenigspudel">Großpudel</option></select></label>
 <label>Name<input id="d-name" maxlength="20"></label><div class="btns"><button id="newdog" class="alt">Neuer Hund</button><button id="deldog" class="alt">Hund löschen</button></div></div>
-<div><canvas id="dog3d" tabindex="0" role="img" hidden></canvas><p class="sub" id="dog3dinfo" style="text-align:center;margin:4px 0 0" hidden></p></div></div>
+<div><div id="dog3dbox"><canvas id="dog3d" tabindex="0" role="img" hidden></canvas></div><p class="sub" id="dog3dinfo" style="text-align:center;margin:4px 0 0" hidden></p></div></div>
 <div class="f">
 <label>Geburtsdatum<input id="d-birth" type="date" min="1990-01-01"></label>
 <label>Gewicht jetzt, kg<input id="d-w" type="number" min="0.3" step="0.1" inputmode="decimal"></label>

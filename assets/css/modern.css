@@ -160,3 +160,4 @@ dialog .top{position:sticky;top:calc(-1*clamp(20px,4vw,32px));background:var(--c
 #bowl{max-width:520px;margin:auto}
 :root{--schalter:var(--btn);--schaltert:var(--btnt);--blase:var(--card);--blaset:var(--ink)}
 .wald{--blase:var(--soft)}
+#feier{--f0:#c39a4a;--f1:#a63d4a;--f2:#3f7d68;--f3:#4b7f9e;--f4:#e9d3a0}

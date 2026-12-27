@@ -156,3 +156,4 @@ header.band .in .titel{font-size:clamp(25px,7.4vw,32px)}
 :root{--schalter:var(--ink);--schaltert:var(--bg)}
 .grp>summary::before{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px}.grp[open]>summary::before{transform:rotate(45deg)}
 .mitinfo:not(.erg) .hilfe{top:-8px;right:-8px}.mitinfo:not(.erg) .blase{top:42px;right:0}
+#feier{--f0:#e0a21f;--f1:#c23a25;--f2:#3f8059;--f3:#3d7ea6;--f4:#f7dc95;--rahmen:#b92f1c}
