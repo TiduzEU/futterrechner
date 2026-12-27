@@ -1,5 +1,5 @@
 /* Offline-Speicher. WICHTIG: VERSION bei jeder Änderung an der App erhöhen, sonst bekommen Nutzer sie nicht. */
-const VERSION='2.0.2';
+const VERSION='2.0.3';
 const CACHE='futterrechner-'+VERSION;
 const DATEIEN=[
   './',
@@ -32,6 +32,7 @@ const DATEIEN=[
   'assets/js/pwa.js',
   'assets/js/hund3d.js',
   'assets/models/pudel.js',
+  'assets/models/leni.js',
   'assets/models/gemaelde.js',
   'assets/icons/favicon-hell.jpg',
   'assets/icons/favicon-dunkel.jpg',
