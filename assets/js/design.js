@@ -7,7 +7,7 @@ const stil=()=>W.dataset.stil==='classic'?'classic':'modern',dunkel=()=>(W.datas
 const blatt=()=>{for(const n of['modern','classic'])document.getElementById('css-'+n).media=n===stil()?'all':'not all'};
 function zeig(){const dk=dunkel(),cl=stil()==='classic',logo=document.getElementById('logo');
   document.querySelector('meta[name=theme-color]').content=cl?dk?'#54390a':'#f6bd3b':dk?'#1b332b':'#203c34';
-  document.getElementById('fav').href=dk?'IMG-20261226-WA0004.jpg':'IMG-20261226-WA0003.jpg';
+  document.getElementById('fav').href=`assets/icons/favicon-${dk?'dunkel':'hell'}.jpg`;
   // Logo nach dem Hintergrund im Kopf: Modern ist dort immer dunkel, Classic nur im dunklen Modus
   const src=`assets/images/logo-${dk||!cl?'dunkel':'hell'}.svg`;if(logo&&logo.getAttribute('src')!==src)logo.src=src;
   document.dispatchEvent(new Event('designwechsel'))}

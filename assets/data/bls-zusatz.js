@@ -1,5 +1,5 @@
 /* Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe.
-   Ergänzung zu bls-daten.js in gleicher Reihenfolge, je 100 g: Biotin in µg | Vitamin C in mg.
+   Ergänzung zu bls.js in gleicher Reihenfolge, je 100 g: Biotin in µg | Vitamin C in mg.
    Spuren und Werte unter der Nachweisgrenze = 0, leeres Feld = keine Daten. */
 const BLS_ZUSATZ=`13|0
 20|0

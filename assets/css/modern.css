@@ -7,8 +7,8 @@
 
 /* Waldgrüne Flächen: in beiden Designs helle Schrift auf dunklem Grund */
 .wald{color-scheme:dark;--ink:#f7f4ed;--h:#f7f4ed;--sub:#c5d0c6;--card:#203c34;--soft:#2c4b42;--feld:#17302a;--line:#456257;--edge:#8fa595;--btn:#f7f4ed;--btnt:#203c34;--gold:#c9ae7b;background:var(--wald);color:var(--ink)}
-@font-face{font-family:"Cormorant Garamond";src:url(../../cormorant-garamond.woff2) format("woff2");font-weight:300 700;font-display:swap}
-@font-face{font-family:Manrope;src:url(../../manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(../fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 
 /* ---- Grundlagen ---- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:76px}

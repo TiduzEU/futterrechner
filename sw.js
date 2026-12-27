@@ -1,5 +1,5 @@
 /* Offline-Speicher. WICHTIG: VERSION bei jeder Änderung an der App erhöhen, sonst bekommen Nutzer sie nicht. */
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 const CACHE='futterrechner-'+VERSION;
 const DATEIEN=[
   './',
@@ -12,7 +12,7 @@ const DATEIEN=[
   'assets/css/classic.css',
   'assets/js/design.js',
   'assets/js/rechenkern.js',
-  'bls-daten.js',
+  'assets/data/bls.js',
   'assets/data/bls-zusatz.js',
   'assets/data/aminosaeuren.js',
   'assets/data/selen.js',
@@ -31,19 +31,19 @@ const DATEIEN=[
   'assets/js/start.js',
   'assets/js/pwa.js',
   'assets/js/hund3d.js',
-  'hund3d-daten.js',
+  'assets/models/pudel.js',
   'assets/models/gemaelde.js',
-  'IMG-20261226-WA0003.jpg',
-  'IMG-20261226-WA0004.jpg',
-  'icon-180.png',
-  'icon-192.png',
-  'icon-512.png',
-  'icon-maskable-512.png',
+  'assets/icons/favicon-hell.jpg',
+  'assets/icons/favicon-dunkel.jpg',
+  'assets/icons/apple-touch-icon.png',
+  'assets/icons/app-192.png',
+  'assets/icons/app-512.png',
+  'assets/icons/app-512-maskable.png',
   'assets/images/logo-hell.svg',
   'assets/images/logo-dunkel.svg',
 ];
 // Schriften sind Zugabe: Fehlen sie, läuft die App mit Systemschriften
-const SCHRIFT=['cormorant-garamond.woff2','manrope.woff2'];
+const SCHRIFT=['assets/fonts/cormorant-garamond.woff2','assets/fonts/manrope.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(DATEIEN.map(u=>new Request(u,{cache:'reload'})));await Promise.all(SCHRIFT.map(u=>c.add(u).catch(()=>{})))})));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('futterrechner-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='aktivieren')self.skipWaiting()});

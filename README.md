@@ -47,11 +47,9 @@ sw.js                 Offline-Betrieb und Updates
 assets/
   css/                base.css für alles, dazu modern.css oder classic.css
   js/                 Rechenkern, Bedienung, PDF, Sicherung
-  data/               Nährwerte und Ergänzungen zum BLS
-  models/             3D-Modell nach einem Gemälde
-  fonts/ images/      Schriftlizenz, Logo
+  data/               Lebensmittel und Nährwerte
+  models/             3D-Modelle der Hunde
+  fonts/ icons/ images/
 ```
-
-Schriften, App-Symbole, BLS-Auszug (`bls-daten.js`) und Pudelmodelle (`hund3d-daten.js`) liegen noch auf der obersten Ebene.
 
 Nach jeder Änderung `VERSION` in `sw.js` erhöhen und neue Dateien dort eintragen, sonst erhalten Nutzer das Update nicht.

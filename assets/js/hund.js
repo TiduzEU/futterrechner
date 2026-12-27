@@ -9,7 +9,7 @@ const WUCHS={kleinpudel:[[0,.3],[28,.42],[56,.55],[91,.68],[122,.78],[183,.88],[
 function wuchs(d){const a=d.birth?ageDays(d.birth):NaN,T=WUCHS[d.rasse]||WUCHS.andere;if(!(a>=0))return{g:1};const i=T.findIndex(x=>x[0]>a);if(i<0)return{g:1};const[p,q]=[T[i-1],T[i]];return{a,g:p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}}
 // Skripte des 3D-Modells nachladen: erst wenn alles andere steht und nur das Modell, das gebraucht wird
 const skript=n=>skript[n]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=n;s.onload=ok;s.onerror=()=>{skript[n]=null;no()};document.head.append(s)});
-async function lade3(r){if(r==='andere')await skript('assets/models/gemaelde.js');else{await skript('hund3d-daten.js');const a=window.HUND3D?.andere;if(a)HUND3D.andere??=a}await skript('assets/js/hund3d.js');if(aktiv==='hund')dog3(dog())}
+async function lade3(r){if(r==='andere')await skript('assets/models/gemaelde.js');else{await skript('assets/models/pudel.js');const a=window.HUND3D?.andere;if(a)HUND3D.andere??=a}await skript('assets/js/hund3d.js');if(aktiv==='hund')dog3(dog())}
 let alt3='';
 function dog3(d){const c=$('dog3d'),da=!!WUCHS[d.rasse];if(da&&(typeof HUND3D==='undefined'||!HUND3D[d.rasse]||typeof Hund3D==='undefined'))setTimeout(()=>lade3(d.rasse).catch(()=>c.hidden=!v3),0);
   const on=typeof Hund3D!=='undefined'&&typeof HUND3D!=='undefined'&&!!HUND3D[d.rasse];if(on&&!v3&&!v3x){try{c.hidden=false;v3=Hund3D.view(c)}catch(e){console.error(e)}v3x=!v3}
